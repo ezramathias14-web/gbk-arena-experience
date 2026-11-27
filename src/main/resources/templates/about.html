@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Tentang')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="page">
+    <section class="container narrow prose">
+        <span class="eyebrow">Tentang Proyek</span>
+        <h1>GBK Arena Experience</h1>
+        <p>Website simulasi pemesanan tiket pertandingan sepak bola dan konser di Stadion Utama Gelora Bung Karno.
+            Dibangun sebagai tugas perkuliahan dengan <strong>Java 17 + Spring Boot</strong> (Spring MVC, Spring Data JPA, Maven),
+            <strong>Thymeleaf</strong> untuk tampilan, dan <strong>Three.js</strong> untuk visualisasi stadion 3D.</p>
+        <p>Seluruh logika bisnis &mdash; validasi kursi, perhitungan harga, biaya layanan, penahanan kursi,
+            pembuatan nomor tiket unik dan QR Code &mdash; dijalankan oleh backend Java.
+            JavaScript hanya menangani interaksi browser, animasi, dan rendering 3D.</p>
+
+        <figure class="photo-card stacked">
+            <img th:src="@{/images/photos/gbk-night.jpg}" alt="Stadion Utama GBK pada malam pertandingan" loading="lazy">
+            <figcaption><a class="photo-credit-inline" href="https://commons.wikimedia.org/wiki/File:Stadion_Utama_Gelora_Bung_Karno,_5_Oktober_2026.jpg" target="_blank" rel="noopener">Stadion Utama GBK saat malam pertandingan. Foto: Daddynnoob / Wikimedia Commons (CC0)</a></figcaption>
+        </figure>
+
+        <h2 id="cara-pesan">Cara Memesan</h2>
+        <ol>
+            <li>Buka <a th:href="@{/events}">Events</a> dan pilih pertandingan atau konser.</li>
+            <li>Klik <em>Pilih Kursi</em>, lalu klik tribun pada stadion 3D atau denah 2D.</li>
+            <li>Pilih satu atau beberapa kursi (maks. 8) pada seat map. Harga dihitung otomatis oleh server.</li>
+            <li>Klik <em>Lanjut ke Checkout</em>. Kursi ditahan selama 10 menit.</li>
+            <li>Isi data pemesan, pilih metode pembayaran simulasi, lalu <em>Konfirmasi Pembelian</em>.</li>
+            <li>E-ticket dengan QR Code terbit dan dapat dicetak atau dicari lagi di <a th:href="@{/my-tickets}">Tiket Saya</a>.</li>
+        </ol>
+
+        <h2 id="faq">FAQ</h2>
+        <details><summary>Apakah ada pembayaran sungguhan?</summary><p>Tidak. Semua transaksi adalah simulasi dan tidak terhubung ke payment gateway mana pun.</p></details>
+        <details><summary>Apakah model 3D sama persis dengan GBK?</summary><p>Model 3D dibuat mendekati GBK berdasarkan foto referensi: bentuk oval, dua tingkat tribun, kursi bermotif merah-putih, atap cincin dengan barisan lampu, panel kerawang, layar raksasa, dan ruang kaca VIP. Ukuran dan detailnya tetap pendekatan, bukan replika arsitektur resmi.</p></details>
+        <details><summary>Apakah event-nya nyata?</summary><p>Tidak. Seluruh tim, artis, jadwal, dan harga adalah data fiktif untuk demonstrasi.</p></details>
+        <details><summary>Mengapa kursi saya hilang setelah beberapa menit?</summary><p>Booking yang belum dikonfirmasi dalam 10 menit akan kedaluwarsa dan kursinya dilepas otomatis oleh scheduler Java.</p></details>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

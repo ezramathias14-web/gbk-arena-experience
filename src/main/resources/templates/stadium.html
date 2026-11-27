@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Stadion 3D')}"></head>
+<body class="page-dark">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="page">
+    <section class="container page-title-row">
+        <div>
+            <span class="eyebrow">Explore Stadium</span>
+            <h1>Stadion Utama GBK &middot; 3D</h1>
+            <p class="muted">Putar 360&deg;, zoom, dan klik tribun untuk melihat detail area tempat duduk.</p>
+        </div>
+    </section>
+
+    <section class="container booking-layout">
+        <div class="stage-panel">
+            <div class="stage-tabs" role="tablist">
+                <button type="button" class="tab active" data-tab="3d" role="tab" aria-selected="true">Stadion 3D</button>
+                <button type="button" class="tab" data-tab="2d" role="tab" aria-selected="false">Denah 2D</button>
+            </div>
+            <div class="stadium-wrap" id="view3d">
+                <div id="stadium3d" class="stadium-canvas" aria-label="Model 3D stadion. Seret untuk memutar, cubit atau scroll untuk zoom."></div>
+                <div class="canvas-loader" id="canvasLoader"><span class="spinner"></span> Membangun stadion 3D&hellip;</div>
+                <div th:replace="~{fragments/layout :: viewControls}"></div>
+                <div class="hover-tip" id="hoverTip" hidden></div>
+            </div>
+            <div class="plan-wrap" id="view2d" hidden>
+                <div id="plan2d" class="plan2d"></div>
+            </div>
+            <p class="disclaimer">Model 3D dibuat <strong>mendekati bentuk asli</strong> Stadion Utama GBK (atap cincin, tribun dua tingkat, kursi merah-putih), namun bukan replika arsitektur resmi. Gunakan <em>Warna Kategori</em> untuk melihat pembagian tribun tiket.</p>
+        </div>
+
+        <aside class="side-panel">
+            <h3>Kategori Tribun</h3>
+            <ul th:replace="~{fragments/layout :: sectionLegend(${sections})}"></ul>
+
+            <div class="section-detail" id="sectionDetail">
+                <p class="muted">Klik tribun pada model 3D atau daftar di atas untuk melihat detail.</p>
+            </div>
+
+            <div class="event-picker" id="eventPicker" hidden>
+                <h4>Pesan di tribun ini</h4>
+                <a th:each="e : ${events}" class="mini-event" th:attr="data-slug=${e.slug}"
+                   th:href="@{/events/{slug}/book(slug=${e.slug})}">
+                    <span class="mini-type" th:text="${e.type.label}">Football</span>
+                    <strong th:text="${e.title}">Event</strong>
+                    <small th:text="${@fmt.dateTime(e.eventDate)}">tanggal</small>
+                </a>
+            </div>
+        </aside>
+    </section>
+    <section class="container real-photo">
+        <figure class="photo-card">
+            <img th:src="@{/images/photos/gbk-tribune.jpg}" alt="Tribun Stadion Utama Gelora Bung Karno dengan kursi baru" loading="lazy">
+            <figcaption>
+                <span class="eyebrow">Stadion Sesungguhnya</span>
+                <h2>Tribun Stadion Utama GBK</h2>
+                <p class="muted">Foto asli tribun GBK setelah renovasi: atap cincin, lintasan atletik merah, dan kursi tunggal di seluruh tribun.
+                    Model 3D di atas adalah versi konseptual yang mengikuti bentuk dasar ini.</p>
+                <a class="photo-credit-inline" href="https://commons.wikimedia.org/wiki/File:GBK_Main_Stadium_new_seats.jpg" target="_blank" rel="noopener">Foto: Direktorat Jenderal Cipta Karya, Kementerian PUPR / Wikimedia Commons (Public Domain)</a>
+            </figcaption>
+        </figure>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<th:block th:replace="~{fragments/layout :: threejs}"></th:block>
+<script th:inline="javascript">
+    window.GBK = {
+        mode: 'explore',
+        sections: /*[[${sections}]]*/ [],
+        eventType: 'FOOTBALL',
+        stagePosition: null
+    };
+</script>
+<script type="module" th:src="@{/js/stadium-page.js}"></script>
+</body>
+</html>

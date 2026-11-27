@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Beranda')}"></head>
+<body class="page-home">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<section class="hero">
+    <img class="hero-photo" th:src="@{/images/photos/gbk-night.jpg}" alt="Stadion Utama Gelora Bung Karno pada malam hari dengan lampu stadion menyala" fetchpriority="high">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+        <span class="eyebrow"><span class="dot-live"></span> Stadion Utama Gelora Bung Karno &middot; Jakarta</span>
+        <h1>Rasakan Stadion<br><span class="text-gradient">Sebelum Anda Tiba</span></h1>
+        <p class="lead">Jelajahi GBK dalam 3D, pilih tribun dan kursi favorit, lalu dapatkan e-ticket ber-QR Code
+            hanya dalam beberapa klik.</p>
+        <div class="hero-actions">
+            <a th:href="@{/stadium}" class="btn btn-primary btn-lg">Explore Stadium</a>
+            <a th:href="@{/events}" class="btn btn-ghost btn-lg">Lihat Event</a>
+        </div>
+        <dl class="hero-stats">
+            <div><dt>6</dt><dd>Kategori Tribun</dd></div>
+            <div><dt th:text="${#lists.size(footballEvents) + #lists.size(concertEvents)}">6</dt><dd>Event Mendatang</dd></div>
+            <div><dt>360&deg;</dt><dd>Tampilan 3D</dd></div>
+        </dl>
+    </div>
+    <a class="photo-credit" href="https://commons.wikimedia.org/wiki/File:Stadion_Utama_Gelora_Bung_Karno,_5_Oktober_2026.jpg" target="_blank" rel="noopener">Foto: Daddynnoob / Wikimedia Commons (CC0)</a>
+    <a href="#popular" class="scroll-hint" aria-label="Gulir ke event populer"><span></span></a>
+</section>
+
+<main>
+    <section class="section" id="popular">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">Paling dicari</span>
+                    <h2>Event Populer</h2>
+                </div>
+                <a th:href="@{/events}" class="link-arrow">Semua event &rarr;</a>
+            </div>
+            <div class="event-grid">
+                <th:block th:each="e : ${featured}"><article th:replace="~{fragments/cards :: eventCard(${e})}"></article></th:block>
+            </div>
+        </div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">Kategori</span>
+                    <h2>Pilih Pengalaman Anda</h2>
+                </div>
+            </div>
+            <div class="category-grid">
+                <a th:href="@{/events(type='football')}" class="category-card cat-football">
+                    <div class="cat-bg"></div>
+                    <div class="cat-body">
+                        <span class="cat-icon" aria-hidden="true">&#9917;</span>
+                        <h3>Football</h3>
+                        <p th:text="${#lists.size(footballEvents)} + ' pertandingan mendatang'">3 pertandingan</p>
+                        <span class="link-arrow">Lihat jadwal &rarr;</span>
+                    </div>
+                </a>
+                <a th:href="@{/events(type='concert')}" class="category-card cat-concert">
+                    <div class="cat-bg"></div>
+                    <div class="cat-body">
+                        <span class="cat-icon" aria-hidden="true">&#127908;</span>
+                        <h3>Concert</h3>
+                        <p th:text="${#lists.size(concertEvents)} + ' konser mendatang'">3 konser</p>
+                        <span class="link-arrow">Lihat konser &rarr;</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container split">
+            <div>
+                <span class="eyebrow">Kategori Tribun</span>
+                <h2>Harga Tiket Simulasi</h2>
+                <p class="muted">Harga dihitung oleh backend Java Spring Boot. Biaya layanan 5% ditambahkan saat checkout.</p>
+                <div class="price-table">
+                    <div class="price-row" th:each="s : ${sections}">
+                        <span class="swatch" th:style="'background:' + ${s.color}"></span>
+                        <div>
+                            <strong th:text="${s.name}">VVIP</strong>
+                            <small th:text="${s.positionInfo}">posisi</small>
+                        </div>
+                        <span class="price" th:text="${s.priceLabel}">Rp</span>
+                    </div>
+                </div>
+            </div>
+            <div class="how-card">
+                <h3>Cara Memesan</h3>
+                <ol class="steps">
+                    <li><strong>Pilih event</strong><span>Pertandingan sepak bola atau konser.</span></li>
+                    <li><strong>Klik tribun di stadion 3D</strong><span>Atau gunakan denah 2D.</span></li>
+                    <li><strong>Pilih kursi</strong><span>Hingga 8 kursi dalam satu transaksi.</span></li>
+                    <li><strong>Checkout simulasi</strong><span>Tanpa pembayaran uang sungguhan.</span></li>
+                    <li><strong>Terima e-ticket</strong><span>Lengkap dengan QR Code unik.</span></li>
+                </ol>
+                <a th:href="@{/stadium}" class="btn btn-primary">Mulai Jelajah 3D</a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

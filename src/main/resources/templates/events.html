@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Events')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="page">
+    <section class="page-hero compact">
+        <div class="container">
+            <span class="eyebrow">Jadwal di Stadion Utama GBK</span>
+            <h1>Events</h1>
+            <div class="filter-tabs" role="tablist">
+                <a th:href="@{/events}" th:classappend="${activeType == 'all'} ? 'active'" class="chip">Semua</a>
+                <a th:href="@{/events(type='football')}" th:classappend="${activeType == 'football'} ? 'active'" class="chip">&#9917; Football</a>
+                <a th:href="@{/events(type='concert')}" th:classappend="${activeType == 'concert'} ? 'active'" class="chip">&#127908; Concert</a>
+            </div>
+        </div>
+    </section>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+    <section class="section pt-0">
+        <div class="container">
+            <div class="event-grid" th:if="${!#lists.isEmpty(events)}">
+                <th:block th:each="e : ${events}"><article th:replace="~{fragments/cards :: eventCard(${e})}"></article></th:block>
+            </div>
+            <p th:if="${#lists.isEmpty(events)}" class="empty">Belum ada event untuk kategori ini.</p>
+        </div>
+    </section>
+</main>
+
+
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

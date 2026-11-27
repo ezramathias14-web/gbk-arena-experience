@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Pilih Kursi - ' + ${event.title})}"></head>
+<body class="page-dark">
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="page booking-page">
+    <section class="container page-title-row">
+        <div>
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a th:href="@{/events}">Events</a> /
+                <a th:href="@{/events/{slug}(slug=${event.slug})}" th:text="${event.title}">Event</a> / <span>Pilih Kursi</span>
+            </nav>
+            <h1 th:text="${event.title}">Event</h1>
+            <p class="muted">
+                <span class="type-badge static sm" th:text="${event.type.label}">Football</span>
+                <span th:text="${@fmt.date(event.eventDate)} + ' · ' + ${@fmt.time(event.eventDate)}">tanggal</span>
+                <span th:if="${event.concert}" th:text="' · Panggung: ' + ${event.stageLayout}"></span>
+            </p>
+        </div>
+        <ol class="progress-steps" aria-label="Tahap pemesanan">
+            <li class="done">Event</li>
+            <li class="current">Tribun &amp; Kursi</li>
+            <li>Checkout</li>
+            <li>E-Ticket</li>
+        </ol>
+    </section>
+
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="container booking-layout">
+        <div class="stage-panel">
+            <div class="stage-tabs" role="tablist">
+                <button type="button" class="tab active" data-tab="3d" role="tab" aria-selected="true">Stadion 3D</button>
+                <button type="button" class="tab" data-tab="2d" role="tab" aria-selected="false">Denah 2D</button>
+            </div>
+            <div class="stadium-wrap" id="view3d">
+                <div id="stadium3d" class="stadium-canvas" aria-label="Model 3D stadion. Klik tribun untuk memilih kategori."></div>
+                <div class="canvas-loader" id="canvasLoader"><span class="spinner"></span> Membangun stadion 3D&hellip;</div>
+                <div th:replace="~{fragments/layout :: viewControls}"></div>
+                <div class="hover-tip" id="hoverTip" hidden></div>
+            </div>
+            <div class="plan-wrap" id="view2d" hidden>
+                <div id="plan2d" class="plan2d"></div>
+            </div>
+            <p class="disclaimer">Model 3D dibuat <strong>mendekati bentuk asli</strong> Stadion Utama GBK (atap cincin, tribun dua tingkat, kursi merah-putih), namun bukan replika arsitektur resmi. Gunakan <em>Warna Kategori</em> untuk melihat pembagian tribun tiket.</p>
+        </div>
+
+        <aside class="side-panel">
+            <h3>1. Pilih Kategori Tribun</h3>
+            <ul th:replace="~{fragments/layout :: sectionLegend(${sections})}"></ul>
+            <div class="section-detail" id="sectionDetail">
+                <p class="muted">Klik tribun pada stadion 3D, denah 2D, atau daftar di atas.</p>
+            </div>
+        </aside>
+    </section>
+
+    <section class="container seat-section" id="seatSection" hidden>
+        <div class="seat-grid-layout">
+            <div class="seat-panel">
+                <div class="seat-head">
+                    <div>
+                        <h3>2. Pilih Kursi &middot; <span id="seatSectionName">-</span></h3>
+                        <p class="muted small">Klik kursi untuk memilih (maks. <span th:text="${maxTickets}">8</span> kursi). Gunakan tab blok untuk berpindah area.</p>
+                    </div>
+                    <ul class="seat-legend">
+                        <li><i class="seat-dot available"></i> Tersedia</li>
+                        <li><i class="seat-dot selected"></i> Dipilih</li>
+                        <li><i class="seat-dot unavailable"></i> Tidak tersedia</li>
+                        <li><i class="seat-dot vip"></i> VIP</li>
+                    </ul>
+                </div>
+                <div class="block-tabs" id="blockTabs" role="tablist"></div>
+                <div class="seat-map-wrap">
+                    <div class="pitch-indicator" id="pitchIndicator">ARAH LAPANGAN</div>
+                    <div id="seatMap" class="seat-map" aria-live="polite"></div>
+                </div>
+            </div>
+
+            <aside class="cart" id="cart">
+                <h3>3. Ringkasan</h3>
+                <div class="seat-info" id="seatInfo">
+                    <p class="muted small">Klik kursi untuk melihat informasi kursi dan harga.</p>
+                </div>
+                <ul class="cart-list" id="cartList"></ul>
+                <dl class="totals" id="totals">
+                    <div><dt>Harga per tiket</dt><dd id="qPrice">-</dd></div>
+                    <div><dt>Jumlah tiket</dt><dd id="qQty">0</dd></div>
+                    <div><dt>Subtotal</dt><dd id="qSubtotal">-</dd></div>
+                    <div><dt>Biaya layanan (<span th:text="${serviceFeePercent}">5</span>%)</dt><dd id="qFee">-</dd></div>
+                    <div class="grand"><dt>Total</dt><dd id="qTotal">Rp0</dd></div>
+                </dl>
+                <p class="quote-note small muted" id="quoteNote">Harga dihitung oleh server (Java).</p>
+                <form th:action="@{/checkout}" method="post" id="checkoutForm">
+                    <input type="hidden" name="eventId" th:value="${event.id}">
+                    <div id="seatInputs"></div>
+                    <button type="submit" class="btn btn-primary btn-block" id="checkoutBtn" disabled>Lanjut ke Checkout</button>
+                    <button type="button" class="btn btn-ghost btn-block" id="clearBtn" disabled>Kosongkan Pilihan</button>
+                </form>
+            </aside>
+        </div>
+    </section>
+
+    <div class="mobile-cart-bar" id="mobileBar" hidden>
+        <div><small id="mbQty">0 kursi</small><strong id="mbTotal">Rp0</strong></div>
+        <button type="button" class="btn btn-primary" id="mbCheckout">Checkout</button>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<th:block th:replace="~{fragments/layout :: threejs}"></th:block>
+<script th:inline="javascript">
+    window.GBK = {
+        mode: 'booking',
+        eventId: /*[[${event.id}]]*/ 1,
+        eventType: /*[[${event.type.name()}]]*/ 'FOOTBALL',
+        stagePosition: /*[[${event.stagePosition}]]*/ null,
+        sections: /*[[${sections}]]*/ [],
+        initialSection: /*[[${initialSection}]]*/ '',
+        maxTickets: /*[[${maxTickets}]]*/ 8
+    };
+</script>
+<script type="module" th:src="@{/js/booking.js}"></script>
+</body>
+</html>

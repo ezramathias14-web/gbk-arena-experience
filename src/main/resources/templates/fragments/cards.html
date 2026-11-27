@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<body>
+<!-- Fragment kartu event (dipakai juga di beranda) -->
+<article th:fragment="eventCard(e)" class="event-card" th:classappend="${e.football} ? 'is-football' : 'is-concert'">
+    <a th:href="@{/events/{slug}(slug=${e.slug})}" class="event-media">
+        <img th:src="${e.posterUrl}" th:alt="${e.title}" loading="lazy">
+        <div class="event-date-badge">
+            <strong th:text="${@fmt.day(e.eventDate)}">19</strong>
+            <span th:text="${@fmt.month(e.eventDate)}">DES</span>
+        </div>
+        <span class="type-badge" th:text="${e.type.label}">Football</span>
+        <div class="matchup" th:if="${e.football}">
+            <img th:src="${e.homeLogoUrl}" th:alt="${e.homeTeam}">
+            <span>VS</span>
+            <img th:src="${e.awayLogoUrl}" th:alt="${e.awayTeam}">
+        </div>
+    </a>
+    <div class="event-body">
+        <small class="event-sub" th:text="${e.football} ? ${e.competition} : ${e.genre}">Liga</small>
+        <h3><a th:href="@{/events/{slug}(slug=${e.slug})}" th:text="${e.title}">Judul</a></h3>
+        <p class="event-meta">
+            <span th:text="${@fmt.date(e.eventDate)}">Tanggal</span> &middot;
+            <span th:text="${@fmt.time(e.eventDate)}">Jam</span>
+        </p>
+        <div class="event-foot">
+            <span class="from">Mulai <strong>Rp350.000</strong></span>
+            <a th:href="@{/events/{slug}/book(slug=${e.slug})}" class="btn btn-primary btn-sm">Pilih Kursi</a>
+        </div>
+    </div>
+</article>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('E-Ticket ' + ${booking.bookingCode})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="page">
+    <section class="container page-title-row no-print">
+        <div>
+            <span class="eyebrow">Transaksi berhasil</span>
+            <h1>E-Ticket Anda</h1>
+            <p class="muted">Kode booking <strong th:text="${booking.bookingCode}">BK</strong> &middot;
+                <span th:text="${booking.quantity} + ' tiket'">tiket</span> &middot;
+                dibayar <span th:text="${@fmt.dateTime(booking.paidAt)}">-</span></p>
+        </div>
+        <div class="title-actions">
+            <button type="button" class="btn btn-primary" onclick="window.print()">Cetak / Simpan PDF</button>
+            <a th:href="@{/events}" class="btn btn-ghost">Pesan Event Lain</a>
+        </div>
+    </section>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="container ticket-list">
+        <article class="eticket" th:each="t, st : ${booking.tickets}" th:style="'--c:' + ${booking.section.color}">
+            <div class="eticket-main">
+                <header class="eticket-head">
+                    <div class="brand small-brand">
+                        <img th:src="@{/images/logo-mark.svg}" alt="" width="30" height="30">
+                        <span class="brand-text"><strong>GBK ARENA</strong><small>EXPERIENCE</small></span>
+                    </div>
+                    <span class="status-pill" th:text="${booking.paid} ? 'LUNAS · ' + ${t.status} : ${t.status}">LUNAS</span>
+                </header>
+                <span class="event-sub" th:text="${booking.event.type.label} + ' · Stadion Utama GBK, Jakarta'">Football</span>
+                <h2 th:text="${booking.event.title}">Event</h2>
+                <dl class="eticket-grid">
+                    <div><dt>Tanggal</dt><dd th:text="${@fmt.date(booking.event.eventDate)}">-</dd></div>
+                    <div><dt>Waktu</dt><dd th:text="${@fmt.time(booking.event.eventDate)}">-</dd></div>
+                    <div><dt>Kategori</dt><dd th:text="${booking.section.name}">-</dd></div>
+                    <div><dt>Blok</dt><dd th:text="${t.seat.blockCode}">-</dd></div>
+                    <div><dt>Baris</dt><dd th:text="${t.seat.rowLabel}">-</dd></div>
+                    <div><dt>Kursi</dt><dd th:text="${t.seat.seatNumber}">-</dd></div>
+                    <div><dt>Pemegang</dt><dd th:text="${booking.user.fullName}">-</dd></div>
+                    <div><dt>Harga</dt><dd th:text="${@fmt.rupiah(booking.pricePerTicket)}">-</dd></div>
+                </dl>
+                <footer class="eticket-foot">
+                    <span>Tiket <strong th:text="${st.count} + '/' + ${st.size}">1/1</strong></span>
+                    <span>Status transaksi: <strong class="ok" th:text="${booking.status}">PAID</strong></span>
+                </footer>
+            </div>
+            <div class="eticket-stub">
+                <img th:src="@{/tickets/qr/{n}.png(n=${t.ticketNumber})}" th:alt="'QR Code ' + ${t.ticketNumber}" width="160" height="160">
+                <code th:text="${t.ticketNumber}">GBK-</code>
+                <small>Tunjukkan QR ini di gerbang masuk</small>
+                <a class="small no-print" th:href="@{/verify/{n}(n=${t.ticketNumber})}">Verifikasi tiket</a>
+            </div>
+        </article>
+    </section>
+
+    <section class="container no-print">
+        <div class="card receipt">
+            <h3>Rincian Pembayaran (Simulasi)</h3>
+            <dl class="summary">
+                <div><dt>Metode</dt><dd th:text="${@fmt.paymentLabel(booking.paymentMethod)}">-</dd></div>
+                <div><dt>Email</dt><dd th:text="${booking.user.email}">-</dd></div>
+                <div><dt>Kursi</dt><dd th:text="${booking.seatLabels}">-</dd></div>
+                <div><dt>Subtotal</dt><dd th:text="${@fmt.rupiah(booking.subtotal)}">-</dd></div>
+                <div><dt>Biaya layanan</dt><dd th:text="${@fmt.rupiah(booking.serviceFee)}">-</dd></div>
+                <div class="grand"><dt>Total dibayar</dt><dd th:text="${@fmt.rupiah(booking.totalAmount)}">-</dd></div>
+            </dl>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

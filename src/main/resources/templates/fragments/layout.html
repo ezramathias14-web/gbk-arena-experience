@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#050b1a">
+    <meta name="description" content="GBK Arena Experience - simulasi pemesanan tiket 3D Stadion Utama Gelora Bung Karno">
+    <title th:text="${title} + ' | GBK Arena Experience'">GBK Arena Experience</title>
+    <link rel="icon" th:href="@{/images/logo-mark.svg}" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+
+<header th:fragment="navbar" class="navbar" id="navbar">
+    <div class="container nav-inner">
+        <a th:href="@{/}" class="brand" aria-label="GBK Arena Experience - Beranda">
+            <img th:src="@{/images/logo-mark.svg}" alt="" class="brand-mark" width="38" height="38">
+            <span class="brand-text"><strong>GBK ARENA</strong><small>EXPERIENCE</small></span>
+        </a>
+        <button class="nav-toggle" id="navToggle" aria-label="Buka menu" aria-expanded="false" aria-controls="navMenu">
+            <span></span><span></span><span></span>
+        </button>
+        <nav class="nav-menu" id="navMenu">
+            <a th:href="@{/}" th:classappend="${page == 'home'} ? 'active'">Beranda</a>
+            <a th:href="@{/events}" th:classappend="${page == 'events'} ? 'active'">Events</a>
+            <a th:href="@{/events(type='football')}">Football</a>
+            <a th:href="@{/events(type='concert')}">Concert</a>
+            <a th:href="@{/stadium}" th:classappend="${page == 'stadium'} ? 'active'">Stadion 3D</a>
+            <a th:href="@{/my-tickets}" th:classappend="${page == 'tickets'} ? 'active'">Tiket Saya</a>
+            <a th:href="@{/events}" class="btn btn-primary btn-sm nav-cta">Beli Tiket</a>
+        </nav>
+    </div>
+</header>
+
+<div th:fragment="flash" class="container flash-wrap">
+    <div th:if="${error}" class="alert alert-error" role="alert" th:text="${error}">error</div>
+    <div th:if="${success}" class="alert alert-success" role="status" th:text="${success}">ok</div>
+    <div th:if="${info}" class="alert alert-info" role="status" th:text="${info}">info</div>
+</div>
+
+<footer th:fragment="footer" class="footer">
+    <div class="container footer-grid">
+        <div class="footer-brand">
+            <a th:href="@{/}" class="brand">
+                <img th:src="@{/images/logo-mark.svg}" alt="" class="brand-mark" width="38" height="38">
+                <span class="brand-text"><strong>GBK ARENA</strong><small>EXPERIENCE</small></span>
+            </a>
+            <p>Platform simulasi pemesanan tiket pertandingan sepak bola dan konser di Stadion Utama Gelora Bung Karno, Jakarta.</p>
+            <p class="muted small">Proyek tugas perkuliahan. Seluruh event, harga, dan transaksi bersifat fiktif.
+                Tidak berafiliasi dengan pengelola GBK.</p>
+        </div>
+        <div>
+            <h4>Jelajahi</h4>
+            <a th:href="@{/events}">Semua Event</a>
+            <a th:href="@{/events(type='football')}">Football</a>
+            <a th:href="@{/events(type='concert')}">Concert</a>
+            <a th:href="@{/stadium}">Stadion 3D</a>
+        </div>
+        <div>
+            <h4>Bantuan</h4>
+            <a th:href="@{/my-tickets}">Cari Tiket Saya</a>
+            <a th:href="@{/about}">Tentang Proyek</a>
+            <a th:href="@{/about} + '#cara-pesan'">Cara Memesan</a>
+            <a th:href="@{/about} + '#faq'">FAQ</a>
+        </div>
+        <div>
+            <h4>Lokasi</h4>
+            <p>Stadion Utama Gelora Bung Karno<br>Jl. Pintu Satu Senayan, Gelora,<br>Tanah Abang, Jakarta Pusat 10270</p>
+            <p class="muted small">Kapasitas simulasi tribun: lihat halaman Stadion 3D</p>
+        </div>
+    </div>
+    <div class="container footer-bottom">
+        <span>&copy; 2026 GBK Arena Experience &middot; Dibangun dengan Java Spring Boot, Thymeleaf &amp; Three.js</span>
+        <span class="muted">Simulasi - tidak ada pembayaran uang sungguhan</span>
+    </div>
+</footer>
+
+<th:block th:fragment="scripts">
+    <script th:src="@{/js/main.js}"></script>
+</th:block>
+
+<!-- Import map Three.js (dipakai halaman 3D) -->
+<th:block th:fragment="threejs">
+    <script type="importmap">
+        {
+          "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+          }
+        }
+    </script>
+</th:block>
+
+<!-- Legenda kategori tribun -->
+<ul th:fragment="sectionLegend(sections)" class="section-list" id="sectionList">
+    <li th:each="s : ${sections}">
+        <button type="button" class="section-item" th:attr="data-section=${s.code}">
+            <span class="swatch" th:style="'background:' + ${s.color}"></span>
+            <span class="section-meta">
+                <strong th:text="${s.name}">VVIP</strong>
+                <small th:text="${s.available} + ' / ' + ${s.capacity} + ' kursi tersedia'">tersedia</small>
+            </span>
+            <span class="section-price" th:text="${s.priceLabel}">Rp</span>
+        </button>
+    </li>
+</ul>
+
+<!-- Panel kontrol kamera 3D -->
+<div th:fragment="viewControls" class="view-controls" role="toolbar" aria-label="Kontrol kamera 3D">
+    <button type="button" class="chip active" data-view="isometric">Isometric</button>
+    <button type="button" class="chip" data-view="aerial">Aerial</button>
+    <button type="button" class="chip" data-view="sideline">Sideline</button>
+    <button type="button" class="chip" data-view="goal">Belakang Gawang</button>
+    <span class="vc-sep"></span>
+    <button type="button" class="icon-btn" data-action="zoom-in" aria-label="Zoom in">+</button>
+    <button type="button" class="icon-btn" data-action="zoom-out" aria-label="Zoom out">&minus;</button>
+    <button type="button" class="icon-btn" data-action="rotate" aria-label="Rotasi otomatis 360°" title="Rotasi 360°">&#10227;</button>
+    <span class="vc-sep"></span>
+    <button type="button" class="chip" data-action="colors" aria-pressed="false" title="Warnai kursi sesuai kategori tiket">Warna Kategori</button>
+    <button type="button" class="chip active" data-action="roof" aria-pressed="true" title="Tampilkan / sembunyikan atap">Atap</button>
+</div>
+</body>
+</html>

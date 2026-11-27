@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Checkout')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="page">
+    <section class="container page-title-row">
+        <div>
+            <span class="eyebrow">Kode booking <strong th:text="${booking.bookingCode}">BK</strong></span>
+            <h1>Checkout</h1>
+        </div>
+        <ol class="progress-steps">
+            <li class="done">Event</li>
+            <li class="done">Tribun &amp; Kursi</li>
+            <li class="current">Checkout</li>
+            <li>E-Ticket</li>
+        </ol>
+    </section>
+    <div th:replace="~{fragments/layout :: flash}"></div>
+
+    <section class="container checkout-grid" th:if="${booking.pending}">
+        <form th:action="@{/checkout/{c}/confirm(c=${booking.bookingCode})}" th:object="${form}" method="post" class="card form-card" novalidate>
+            <div class="timer" id="holdTimer" th:attr="data-expires=${booking.expiresAt}">
+                Kursi ditahan selama <strong id="timerText">10:00</strong>
+            </div>
+            <h3>Data Pemesan</h3>
+            <div class="field">
+                <label for="fullName">Nama lengkap</label>
+                <input id="fullName" type="text" th:field="*{fullName}" placeholder="Nama sesuai identitas" autocomplete="name" required>
+                <small class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></small>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" th:field="*{email}" placeholder="nama@email.com" autocomplete="email" required>
+                    <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+                </div>
+                <div class="field">
+                    <label for="phone">No. HP (opsional)</label>
+                    <input id="phone" type="tel" th:field="*{phone}" placeholder="08xxxxxxxxxx" autocomplete="tel">
+                    <small class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></small>
+                </div>
+            </div>
+
+            <h3>Metode Pembayaran <small class="muted">(simulasi)</small></h3>
+            <div class="pay-options">
+                <label class="pay-option">
+                    <input type="radio" th:field="*{paymentMethod}" value="VIRTUAL_ACCOUNT">
+                    <span><strong>Virtual Account</strong><small>Transfer bank simulasi</small></span>
+                </label>
+                <label class="pay-option">
+                    <input type="radio" th:field="*{paymentMethod}" value="E_WALLET">
+                    <span><strong>E-Wallet</strong><small>Dompet digital simulasi</small></span>
+                </label>
+                <label class="pay-option">
+                    <input type="radio" th:field="*{paymentMethod}" value="CREDIT_CARD">
+                    <span><strong>Kartu Kredit</strong><small>Tanpa input data kartu</small></span>
+                </label>
+            </div>
+            <small class="field-error" th:if="${#fields.hasErrors('paymentMethod')}" th:errors="*{paymentMethod}"></small>
+
+            <label class="check">
+                <input type="checkbox" th:field="*{agree}">
+                <span>Saya memahami ini adalah <strong>transaksi simulasi</strong> dan tidak ada uang sungguhan yang ditagihkan.</span>
+            </label>
+            <small class="field-error" th:if="${#fields.hasErrors('agree')}" th:errors="*{agree}"></small>
+
+            <button type="submit" class="btn btn-primary btn-lg btn-block">Konfirmasi Pembelian</button>
+        </form>
+
+        <aside class="card summary-card">
+            <h3>Ringkasan Pesanan</h3>
+            <dl class="summary">
+                <div><dt>Event</dt><dd th:text="${booking.event.title}">-</dd></div>
+                <div><dt>Jadwal</dt><dd th:text="${@fmt.date(booking.event.eventDate)} + ', ' + ${@fmt.time(booking.event.eventDate)}">-</dd></div>
+                <div><dt>Kategori</dt><dd><span class="swatch sm" th:style="'background:' + ${booking.section.color}"></span> <span th:text="${booking.section.name}">-</span></dd></div>
+                <div><dt>Blok</dt><dd th:text="${booking.blockLabels}">-</dd></div>
+                <div><dt>Nomor kursi</dt><dd th:text="${booking.seatLabels}">-</dd></div>
+                <div><dt>Jumlah tiket</dt><dd th:text="${booking.quantity}">-</dd></div>
+                <div><dt>Harga per tiket</dt><dd th:text="${@fmt.rupiah(booking.pricePerTicket)}">-</dd></div>
+                <div><dt>Subtotal</dt><dd th:text="${@fmt.rupiah(booking.subtotal)}">-</dd></div>
+                <div><dt th:text="'Biaya layanan (' + ${serviceFeePercent} + '%)'">Biaya layanan</dt><dd th:text="${@fmt.rupiah(booking.serviceFee)}">-</dd></div>
+                <div class="grand"><dt>Total pembayaran</dt><dd th:text="${@fmt.rupiah(booking.totalAmount)}">-</dd></div>
+            </dl>
+            <form th:action="@{/checkout/{c}/cancel(c=${booking.bookingCode})}" method="post">
+                <button type="submit" class="btn btn-ghost btn-block">Batalkan &amp; Pilih Ulang</button>
+            </form>
+        </aside>
+    </section>
+
+    <section class="container" th:unless="${booking.pending}">
+        <div class="card empty-card">
+            <h3>Booking tidak aktif</h3>
+            <p>Status booking ini: <strong th:text="${booking.status}">EXPIRED</strong>. Kursi telah dilepas.</p>
+            <a class="btn btn-primary" th:href="@{/events/{s}/book(s=${booking.event.slug})}">Pilih Kursi Lagi</a>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

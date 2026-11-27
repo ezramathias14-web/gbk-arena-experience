@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head(${title} ?: 'Terjadi kesalahan')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="page">
+    <section class="container narrow">
+        <div class="card empty-card">
+            <span class="eyebrow" th:text="${status} ?: 'Ups'">Ups</span>
+            <h1 th:text="${title} ?: 'Terjadi kesalahan'">Terjadi kesalahan</h1>
+            <p th:text="${message} ?: 'Halaman yang Anda cari tidak tersedia.'">Pesan</p>
+            <a th:href="@{/}" class="btn btn-primary">Kembali ke Beranda</a>
+            <a th:href="@{/events}" class="btn btn-ghost">Lihat Events</a>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

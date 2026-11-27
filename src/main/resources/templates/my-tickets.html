@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Tiket Saya')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="page">
+    <section class="container narrow">
+        <span class="eyebrow">Tiket Saya</span>
+        <h1>Cari E-Ticket</h1>
+        <p class="muted">Masukkan email yang dipakai saat checkout, atau kode booking (mis. BKXXXXXXXX).</p>
+        <form th:action="@{/my-tickets}" method="get" class="search-form">
+            <input type="text" name="q" th:value="${q}" placeholder="Email atau kode booking" aria-label="Email atau kode booking" required>
+            <button type="submit" class="btn btn-primary">Cari</button>
+        </form>
+
+        <div th:if="${bookings != null}">
+            <p th:if="${#lists.isEmpty(bookings)}" class="empty">Tidak ada tiket untuk <strong th:text="${q}"></strong>.</p>
+            <a th:each="b : ${bookings}" class="booking-row" th:href="@{/tickets/{c}(c=${b.bookingCode})}">
+                <span class="swatch" th:style="'background:' + ${b.section.color}"></span>
+                <div>
+                    <strong th:text="${b.event.title}">Event</strong>
+                    <small th:text="${@fmt.dateTime(b.event.eventDate)} + ' · ' + ${b.section.name} + ' · ' + ${b.seatLabels}">detail</small>
+                </div>
+                <code th:text="${b.bookingCode}">BK</code>
+            </a>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head(${event.title})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+
+<main class="page">
+    <section class="detail-hero" th:style="'--poster:url(' + ${event.posterUrl} + ')'">
+        <div class="detail-hero-bg"></div>
+        <div class="container detail-hero-inner">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+                <a th:href="@{/}">Beranda</a> / <a th:href="@{/events}">Events</a> / <span th:text="${event.title}">Event</span>
+            </nav>
+            <div class="detail-grid">
+                <div class="detail-poster">
+                    <img th:src="${event.posterUrl}" th:alt="${event.title}">
+                </div>
+                <div class="detail-info">
+                    <span class="type-badge static" th:text="${event.type.label}">Football</span>
+
+                    <th:block th:if="${event.football}">
+                        <small class="event-sub" th:text="${event.competition}">Kompetisi</small>
+                        <div class="versus">
+                            <div class="team">
+                                <img th:src="${event.homeLogoUrl}" th:alt="${event.homeTeam}">
+                                <strong th:text="${event.homeTeam}">Home</strong>
+                                <small>Tuan rumah</small>
+                            </div>
+                            <span class="vs">VS</span>
+                            <div class="team">
+                                <img th:src="${event.awayLogoUrl}" th:alt="${event.awayTeam}">
+                                <strong th:text="${event.awayTeam}">Away</strong>
+                                <small>Tamu</small>
+                            </div>
+                        </div>
+                    </th:block>
+
+                    <th:block th:if="${event.concert}">
+                        <small class="event-sub" th:text="${event.genre}">Genre</small>
+                        <h1 th:text="${event.title}">Konser</h1>
+                        <p class="artist">Artis: <strong th:text="${event.artist}">Artis</strong></p>
+                    </th:block>
+
+                    <p class="lead" th:text="${event.description}">Deskripsi</p>
+
+                    <dl class="info-grid">
+                        <div><dt>Tanggal</dt><dd th:text="${@fmt.date(event.eventDate)}">-</dd></div>
+                        <div><dt th:text="${event.football} ? 'Kick-off' : 'Mulai'">Waktu</dt><dd th:text="${@fmt.time(event.eventDate)}">-</dd></div>
+                        <div th:if="${event.concert}"><dt>Open Gate</dt><dd th:text="${event.gateOpenTime}">-</dd></div>
+                        <div th:if="${event.concert}"><dt>Layout Panggung</dt><dd th:text="${event.stageLayout}">-</dd></div>
+                        <div><dt>Venue</dt><dd>Stadion Utama GBK, Senayan, Jakarta</dd></div>
+                        <div><dt>Kursi Tersedia</dt><dd th:text="${totalAvailable} + ' kursi'">-</dd></div>
+                    </dl>
+                    <div class="hero-actions">
+                        <a th:href="@{/events/{slug}/book(slug=${event.slug})}" class="btn btn-primary btn-lg">Pilih Tribun &amp; Kursi</a>
+                        <a th:href="@{/stadium}" class="btn btn-ghost btn-lg">Lihat Stadion 3D</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <span class="eyebrow">Kategori Tiket</span>
+                    <h2>Pilih Tribun</h2>
+                </div>
+            </div>
+            <div class="tier-grid">
+                <a th:each="s : ${sections}" class="tier-card"
+                   th:href="@{/events/{slug}/book(slug=${event.slug},section=${s.code})}"
+                   th:style="'--c:' + ${s.color}">
+                    <span class="tier-name" th:text="${s.name}">VVIP</span>
+                    <span class="tier-price" th:text="${s.priceLabel}">Rp</span>
+                    <small th:text="${s.positionInfo}">posisi</small>
+                    <div class="bar"><span th:style="'width:' + ${s.capacity > 0 ? (s.available * 100 / s.capacity) : 0} + '%'"></span></div>
+                    <small class="avail" th:text="${s.available} + ' dari ' + ${s.capacity} + ' kursi tersedia'">tersedia</small>
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

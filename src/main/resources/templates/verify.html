@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Verifikasi Tiket')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="page">
+    <section class="container narrow">
+        <div class="card verify-card" th:classappend="${result.valid} ? 'valid' : 'invalid'">
+            <div class="verify-icon" th:text="${result.valid} ? '✓' : '✕'">✓</div>
+            <h1 th:text="${result.valid} ? 'Tiket Valid' : 'Tiket Tidak Ditemukan'">Tiket Valid</h1>
+            <code th:text="${result.ticketNumber}">GBK-</code>
+            <dl class="summary" th:if="${result.valid}">
+                <div><dt>Event</dt><dd th:text="${result.event}">-</dd></div>
+                <div><dt>Jadwal</dt><dd th:text="${result.eventDate}">-</dd></div>
+                <div><dt>Kategori</dt><dd th:text="${result.section}">-</dd></div>
+                <div><dt>Kursi</dt><dd th:text="${result.seat}">-</dd></div>
+                <div><dt>Pemegang</dt><dd th:text="${result.holder}">-</dd></div>
+                <div><dt>Status</dt><dd th:text="${result.status}">-</dd></div>
+            </dl>
+            <a th:href="@{/my-tickets}" class="btn btn-ghost">Kembali</a>
+        </div>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
