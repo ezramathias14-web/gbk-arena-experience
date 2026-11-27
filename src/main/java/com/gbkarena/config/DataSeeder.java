@@ -9,6 +9,7 @@ import com.gbkarena.service.PricingService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,13 +36,28 @@ public class DataSeeder implements CommandLineRunner {
     private static final Map<String, Integer> SOLD_PERCENT = Map.of(
             "VVIP", 35, "VIP", 30, "WEST", 25, "EAST", 22, "NORTH", 18, "SOUTH", 18);
 
+    /** Nama tampilan & info gate per kategori (juga disinkronkan ke database yang sudah ada). */
+    static final Map<String, String[]> SECTION_META = Map.of(
+            "VVIP", new String[]{"VVIP Royal Box", "Gate 1 · Royal Lounge"},
+            "VIP", new String[]{"VIP Executive", "Gate 2 & 7 · Executive Wing"},
+            "WEST", new String[]{"West Stand", "Gate 3 & 4 · Tribun Barat"},
+            "EAST", new String[]{"East Stand", "Gate 8 & 9 · Tribun Timur"},
+            "NORTH", new String[]{"North Stand", "Gate 5 & 6 · Tribun Utara"},
+            "SOUTH", new String[]{"South Stand", "Gate 10 & 11 · Tribun Selatan"});
+
     private final StadiumSectionRepository sectionRepository;
     private final EventRepository eventRepository;
     private final SeatRepository seatRepository;
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+
+    /** Akun demo untuk presentasi (data uji, bukan akun sungguhan). */
+    static final String DEMO_EMAIL = "demo@gbkarena.test";
+    static final String DEMO_PASSWORD = "demo12345";
 
     public DataSeeder(StadiumSectionRepository sectionRepository, EventRepository eventRepository,
-                      SeatRepository seatRepository, UserRepository userRepository) {
+                      SeatRepository seatRepository, UserRepository userRepository, PasswordEncoder passwordEncoder) {
+        this.passwordEncoder = passwordEncoder;
         this.sectionRepository = sectionRepository;
         this.eventRepository = eventRepository;
         this.seatRepository = seatRepository;
@@ -52,7 +68,9 @@ public class DataSeeder implements CommandLineRunner {
     @Transactional
     public void run(String... args) {
         if (sectionRepository.count() > 0) {
-            log.info("Data sudah ada, seeding dilewati.");
+            syncSectionMeta(sectionRepository.findAll());
+            ensureDemoAccount();
+            log.info("Data sudah ada di database, seeding dilewati.");
             return;
         }
         long start = System.currentTimeMillis();
@@ -60,14 +78,33 @@ public class DataSeeder implements CommandLineRunner {
         List<Event> events = seedEvents();
         int seatCount = 0;
         for (Event e : events) seatCount += seedSeats(e, sections);
-        userRepository.save(new User("Demo User", "demo@gbkarena.test", "081234567890"));
+        ensureDemoAccount();
         log.info("Seeding selesai: {} kategori, {} event, {} kursi ({} ms)",
                 sections.size(), events.size(), seatCount, System.currentTimeMillis() - start);
     }
 
+    /** Akun demo dengan password (juga untuk database lama yang belum punya kolom password). */
+    private void ensureDemoAccount() {
+        User demo = userRepository.findByEmailIgnoreCase(DEMO_EMAIL)
+                .orElseGet(() -> new User("Demo User", DEMO_EMAIL, "081234567890"));
+        if (!demo.isRegistered()) {
+            demo.setPasswordHash(passwordEncoder.encode(DEMO_PASSWORD));
+            userRepository.save(demo);
+        }
+    }
+
+    /** Pastikan nama & info gate terbaru juga berlaku untuk database lama (ddl-auto=update). */
+    private void syncSectionMeta(List<StadiumSection> sections) {
+        sections.forEach(s -> {
+            String[] meta = SECTION_META.get(s.getCode());
+            if (meta != null) { s.setName(meta[0]); s.setGateInfo(meta[1]); }
+        });
+        sectionRepository.saveAll(sections);
+    }
+
     private List<StadiumSection> seedSections() {
         var p = PricingService.PRICE_LIST;
-        return sectionRepository.saveAll(List.of(
+        List<StadiumSection> list = List.of(
                 new StadiumSection("VVIP", "VVIP", "#D4AF37", p.get("VVIP"), 2, 6, 12,
                         "Tribun Barat bawah, tepat di tengah garis lapangan. Kursi empuk, akses lounge eksklusif.", true, 1),
                 new StadiumSection("VIP", "VIP", "#F2C94C", p.get("VIP"), 3, 8, 14,
@@ -79,7 +116,9 @@ public class DataSeeder implements CommandLineRunner {
                 new StadiumSection("NORTH", "North Stand", "#EB5757", p.get("NORTH"), 3, 10, 16,
                         "Tribun Utara di belakang gawang. Area suporter dengan atmosfer paling meriah.", false, 5),
                 new StadiumSection("SOUTH", "South Stand", "#9B51E0", p.get("SOUTH"), 3, 10, 16,
-                        "Tribun Selatan di belakang gawang, dekat pintu masuk utama kawasan GBK.", false, 6)));
+                        "Tribun Selatan di belakang gawang, dekat pintu masuk utama kawasan GBK.", false, 6));
+        syncSectionMeta(list);
+        return sectionRepository.findAllByOrderBySortOrderAsc();
     }
 
     private List<Event> seedEvents() {

@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 
 /** Halaman error yang ramah untuk controller Thymeleaf. */
-@ControllerAdvice(assignableTypes = {HomeController.class, EventController.class, CheckoutController.class, TicketController.class})
+@ControllerAdvice(assignableTypes = {HomeController.class, EventController.class, CheckoutController.class, TicketController.class, AuthController.class})
 public class WebExceptionHandler {
 
     @ExceptionHandler(NotFoundException.class)

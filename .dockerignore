@@ -5,3 +5,4 @@ target/
 *.iml
 *.log
 hs_err_pid*
+data/

@@ -5,7 +5,8 @@ dengan visualisasi stadion 3D (Three.js), pemilihan tribun & kursi, checkout sim
 
 > Tugas perkuliahan. **Backend 100% Java** (Spring Boot). JavaScript hanya untuk interaksi browser, animasi, dan 3D.
 > Semua event, tim, artis, harga, dan transaksi bersifat **fiktif**. Tidak ada pembayaran uang sungguhan.
-> Model 3D bersifat **konseptual**, bukan replika arsitektur resmi GBK.
+> Model 3D mengikuti proporsi GBK (mangkuk berbentuk lintasan atletik 400 m, lapangan 105 × 68 m, atap cincin ±930 m,
+> kursi merah-putih), namun bukan replika arsitektur resmi.
 
 ## Teknologi
 | Lapisan | Teknologi |
@@ -13,8 +14,11 @@ dengan visualisasi stadion 3D (Three.js), pemilihan tribun & kursi, checkout sim
 | Backend | Java 17+, Spring Boot 3.5, Spring MVC, Spring Data JPA, Bean Validation, Maven |
 | Frontend | HTML5, CSS3, JavaScript (ES modules), Thymeleaf |
 | 3D | Three.js r170 (via CDN import map) + OrbitControls |
-| Database | H2 (in-memory, default) — siap migrasi ke MySQL (profil `mysql`) |
+| Database | SQL: H2 berbasis file (default, data permanen di `./data`), MySQL (profil `mysql`), PostgreSQL (profil `postgres`) |
 | QR Code | ZXing (dibuat di server Java) |
+| Peta | Google Maps embed & tautan petunjuk arah (tanpa API key) |
+| Login | Spring Security (form login, BCrypt, CSRF) + thymeleaf-extras-springsecurity6 |
+| PDF | OpenPDF (e-ticket PDF dibuat di server) |
 | Test | JUnit 5, Spring Boot Test, MockMvc |
 
 ## Struktur Folder
@@ -67,10 +71,12 @@ java -jar target/gbk-arena-experience-1.0.0.jar
 **IntelliJ IDEA / Eclipse:** Open → pilih folder proyek (dikenali sebagai proyek Maven) → set Project SDK ke JDK 17+ →
 jalankan `GbkArenaApplication`.
 
-### Database H2
+### Database SQL (default: H2 berbasis file)
+- Data tersimpan permanen di folder `data/` — booking & tiket tetap ada setelah aplikasi di-restart.
+- Data dummy hanya diisi saat database masih kosong. **Reset data:** hentikan aplikasi lalu hapus folder `data/`.
 - Console: http://localhost:8080/h2-console
-- JDBC URL: `jdbc:h2:mem:gbkarena` · user `sa` · password kosong
-- Data dummy dibuat ulang setiap aplikasi dijalankan.
+- JDBC URL: `jdbc:h2:file:./data/gbkarena` · user `sa` · password kosong
+- Test otomatis memakai database in-memory terpisah (profil `test`), jadi tidak mengubah data Anda.
 
 ### Migrasi ke MySQL
 1. `CREATE DATABASE gbk_arena CHARACTER SET utf8mb4;`
@@ -78,6 +84,16 @@ jalankan `GbkArenaApplication`.
 3. Jalankan: `.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=mysql`
 
 Seeder hanya mengisi data jika tabel kosong; `ddl-auto=update` menjaga data antar restart.
+
+### PostgreSQL (database online: Render PostgreSQL, Supabase, Neon)
+Set environment variable lalu aktifkan profil `postgres`:
+```powershell
+$env:DB_URL="jdbc:postgresql://HOST:5432/NAMA_DB?sslmode=require"
+$env:DB_USERNAME="..."; $env:DB_PASSWORD="..."
+.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=postgres
+```
+Di hosting (Render/Railway): tambahkan `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` dan set `SPRING_PROFILES_ACTIVE=prod,postgres`.
+Tanpa itu, versi online memakai H2 di disk server (data kembali awal jika server dibuat ulang).
 
 ## Fitur & Alur
 1. **Beranda** – hero foto asli GBK malam hari, tombol *Explore Stadium*, event populer, kategori Football/Concert, tabel harga.
@@ -91,8 +107,20 @@ Seeder hanya mengisi data jika tabel kosong; `ddl-auto=update` menjaga data anta
 5. **Harga dihitung backend** – `POST /api/pricing/quote` (PricingService): harga × jumlah + biaya layanan 5%.
 6. **Checkout** – ringkasan event, jadwal, kategori, blok, kursi, jumlah, harga, biaya layanan, total.
    Kursi ditahan 10 menit (status HELD), scheduler Java melepas booking kedaluwarsa. Optimistic locking (`@Version`) mencegah double booking.
-7. **E-ticket** – nomor tiket unik (`GBK-yyMMdd-XXXXXX`), QR Code PNG dari server, status transaksi, cetak/simpan PDF.
-   Cari ulang di **Tiket Saya** (email / kode booking), verifikasi di `/verify/{nomorTiket}`.
+7. **Akun (login & registrasi)** – `/register`, `/login`, `/account`. Password di-hash BCrypt di tabel `app_user`.
+   Checkout tetap bisa tanpa akun (tamu); jika login, data pemesan terisi otomatis dan semua tiket tampil di *Akun Saya*.
+   Daftar dengan email yang pernah dipakai checkout tamu → tiket lama ikut masuk ke akun.
+   **Akun demo:** `demo@gbkarena.test` / `demo12345` (data uji).
+8. **Identifikasi tribun geografis** – klik di 3D/denah diklasifikasikan dari posisi titik terhadap lapangan
+   (garis diagonal dari sudut lapangan: belakang gawang selalu North/South, sisi panjang East/West, tribun bawah barat VVIP/VIP).
+   Aturan yang sama ada di JS (`classifyPoint`) dan Java (`StadiumZoneService`, `GET /api/stadium/zone?x=&y=&z=`); klik 3D dikonfirmasi ke server.
+9. **Lihat dari kursi (scene 3D)** – setelah memilih kursi, tombol *Lihat dari kursi ini* memindahkan kamera ke posisi mata di kursi itu (perkiraan).
+10. **Lokasi & Google Maps** – peta GBK (mode Peta/Satelit), tombol *Petunjuk Arah*, dan titik akses
+   dengan filter *Semua Titik / Stadion GBK / MRT & Transit / Kuliner Sekitar*, kartu tempat, dan panel *Pencari Rute*
+   (saran pencarian, kotak cari, tombol *Lokasi Saya* untuk rute dari posisi Anda). Data titik dikurasi di `VenueService` (Java):
+   `GET /api/venue` dan `GET /api/venue/search?q=`. Tidak memerlukan API key.
+11. **E-ticket** – nomor tiket unik (`GBK-yyMMdd-XXXXXX`), QR Code PNG dari server, status transaksi, cetak/simpan PDF.
+   Tombol **Unduh PDF** (`GET /tickets/{kode}/pdf`, satu halaman per tiket dengan QR). Cari ulang di **Tiket Saya** / **Akun Saya**, verifikasi di `/verify/{nomorTiket}`.
 
 | Kategori | Harga |
 |---|---|
@@ -111,6 +139,9 @@ Seeder hanya mengisi data jika tabel kosong; `ddl-auto=update` menjaga data anta
 | GET | `/api/events/{id}/sections/{code}/seats` | Seat map (blok → baris → kursi) |
 | POST | `/api/pricing/quote` | Body `{"eventId":1,"seatIds":[1,2]}` → harga dari Java |
 | GET | `/api/tickets/{nomor}/verify` | Verifikasi tiket |
+| GET | `/api/venue` | Lokasi GBK, tautan Google Maps & titik akses |
+| GET | `/api/venue/search?q=` | Pencari rute & info sekitar GBK |
+| GET | `/api/stadium/zone?x=&y=&z=` | Tribun untuk titik 3D (klasifikasi geografis) |
 
 ## Online-kan (Deploy)
 Proyek sudah siap di-deploy ke hosting yang mendukung **Docker**:
@@ -119,7 +150,7 @@ Proyek sudah siap di-deploy ke hosting yang mendukung **Docker**:
 - `application-prod.properties` – profil produksi: H2 console dimatikan, cache aktif.
 - `server.port=${PORT:8080}` – otomatis memakai port dari hosting.
 
-> Database tetap H2 in-memory: data demo dibuat ulang setiap server restart / tertidur.
+> Tanpa PostgreSQL, versi online memakai H2 di disk server: data bisa kembali awal saat server dibuat ulang (deploy baru / paket gratis). Untuk data permanen online, pakai profil `postgres`.
 > Pada paket gratis, server bisa "tidur" saat tidak dipakai; akses pertama setelahnya butuh ±1 menit.
 
 ### 1. Unggah ke GitHub
@@ -157,11 +188,13 @@ Logo tim, poster, dan nama event tetap fiktif.
 ```powershell
 .\mvnw.cmd test
 ```
-14 test:
+35 test:
+- `StadiumZoneServiceTest` – 15 titik: belakang gawang → North/South, sudut, sisi panjang, VVIP/VIP.
+- `AuthFlowTest` – /account wajib login, login akun demo, registrasi + auto-login, email ganda ditolak, validasi password, CSRF.
 - `PricingServiceTest` – daftar harga sesuai spesifikasi, subtotal/biaya layanan/total, batas tiket, format Rupiah.
-- `BookingFlowTest` – data dummy termuat, quote dari backend, alur reserve → confirm → tiket + QR, kursi HELD tidak bisa dipesan ulang,
+- `BookingFlowTest` – PDF e-ticket valid, data dummy termuat, quote dari backend, alur reserve → confirm → tiket + QR, kursi HELD tidak bisa dipesan ulang,
   konfirmasi idempoten, cancel melepas kursi, tidak boleh mencampur kategori.
-- `WebLayerTest` – semua halaman merender (200), event tidak ada → 404, API sections/seats, validasi quote kosong → 400.
+- `WebLayerTest` – semua halaman merender (200), event tidak ada → 404, API sections/seats, API venue + peta Google Maps, validasi quote kosong → 400.
 
 ### Manual (skenario demo)
 1. Beranda → **Explore Stadium** → putar, zoom, coba tiap tombol kamera & rotasi 360°, klik tribun → detail muncul.

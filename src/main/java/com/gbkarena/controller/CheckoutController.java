@@ -7,6 +7,9 @@ import com.gbkarena.service.BookingService;
 import com.gbkarena.service.EventService;
 import com.gbkarena.service.PricingService;
 import jakarta.validation.Valid;
+import com.gbkarena.service.AccountService;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -21,10 +24,12 @@ public class CheckoutController {
 
     private final BookingService bookingService;
     private final EventService eventService;
+    private final AccountService accountService;
 
-    public CheckoutController(BookingService bookingService, EventService eventService) {
+    public CheckoutController(BookingService bookingService, EventService eventService, AccountService accountService) {
         this.bookingService = bookingService;
         this.eventService = eventService;
+        this.accountService = accountService;
     }
 
     /** Dari halaman seat map: menahan kursi lalu menuju halaman checkout. */
@@ -41,11 +46,20 @@ public class CheckoutController {
     }
 
     @GetMapping("/{code}")
-    public String view(@PathVariable String code, Model model) {
+    public String view(@PathVariable String code, @AuthenticationPrincipal UserDetails me, Model model) {
         Booking booking = bookingService.get(code);
         if (booking.isPaid()) return "redirect:/tickets/" + code;
         model.addAttribute("booking", booking);
-        if (!model.containsAttribute("form")) model.addAttribute("form", new CheckoutForm());
+        if (!model.containsAttribute("form")) {
+            CheckoutForm form = new CheckoutForm();
+            // pengguna yang sudah login: data pemesan terisi otomatis dari akun
+            if (me != null) accountService.findByEmail(me.getUsername()).ifPresent(u -> {
+                form.setFullName(u.getFullName());
+                form.setEmail(u.getEmail());
+                form.setPhone(u.getPhone());
+            });
+            model.addAttribute("form", form);
+        }
         model.addAttribute("serviceFeePercent", PricingService.SERVICE_FEE_PERCENT);
         model.addAttribute("page", "events");
         return "checkout";

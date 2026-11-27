@@ -39,6 +39,10 @@
                 <div class="canvas-loader" id="canvasLoader"><span class="spinner"></span> Membangun stadion 3D&hellip;</div>
                 <div th:replace="~{fragments/layout :: viewControls}"></div>
                 <div class="hover-tip" id="hoverTip" hidden></div>
+                <div class="seat-view-badge" id="seatViewBadge" hidden>
+                    <span><strong id="seatViewLabel">Kursi</strong><small>Pandangan dari kursi (perkiraan)</small></span>
+                    <button type="button" class="btn btn-ghost btn-sm" id="seatViewExit">Kembali</button>
+                </div>
             </div>
             <div class="plan-wrap" id="view2d" hidden>
                 <div id="plan2d" class="plan2d"></div>
@@ -47,8 +51,8 @@
         </div>
 
         <aside class="side-panel">
-            <h3>1. Pilih Kategori Tribun</h3>
-            <ul th:replace="~{fragments/layout :: sectionLegend(${sections})}"></ul>
+            <h3 class="picker-title">1. Pilih Kategori Tribun</h3>
+            <div th:replace="~{fragments/layout :: sectionLegend(${sections})}"></div>
             <div class="section-detail" id="sectionDetail">
                 <p class="muted">Klik tribun pada stadion 3D, denah 2D, atau daftar di atas.</p>
             </div>

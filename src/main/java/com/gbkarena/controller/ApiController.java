@@ -3,7 +3,9 @@ package com.gbkarena.controller;
 import com.gbkarena.dto.*;
 import com.gbkarena.service.PricingService;
 import com.gbkarena.service.SeatService;
+import com.gbkarena.service.StadiumZoneService;
 import com.gbkarena.service.TicketService;
+import com.gbkarena.service.VenueService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,11 +20,41 @@ public class ApiController {
     private final SeatService seatService;
     private final PricingService pricingService;
     private final TicketService ticketService;
+    private final VenueService venueService;
+    private final StadiumZoneService zoneService;
 
-    public ApiController(SeatService seatService, PricingService pricingService, TicketService ticketService) {
+    public ApiController(SeatService seatService, PricingService pricingService, TicketService ticketService,
+                         VenueService venueService, StadiumZoneService zoneService) {
+        this.zoneService = zoneService;
         this.seatService = seatService;
         this.pricingService = pricingService;
         this.ticketService = ticketService;
+        this.venueService = venueService;
+    }
+
+    /**
+     * Identifikasi tribun dari titik yang diklik di model 3D (koordinat meter).
+     * Contoh: /api/stadium/zone?x=0&y=20&z=-110 -> NORTH (belakang gawang utara).
+     */
+    @GetMapping("/stadium/zone")
+    public SectionDto zone(@RequestParam double x, @RequestParam double y, @RequestParam double z,
+                           @RequestParam(required = false) Long eventId) {
+        String code = zoneService.classify(x, y, z);
+        return seatService.sectionSummaries(eventId).stream()
+                .filter(s -> s.code().equals(code)).findFirst()
+                .orElseThrow(() -> new com.gbkarena.service.NotFoundException("Tribun " + code + " tidak ditemukan."));
+    }
+
+    /** Lokasi GBK + tautan Google Maps + titik akses transportasi. */
+    @GetMapping("/venue")
+    public VenueInfo venue() {
+        return venueService.info();
+    }
+
+    /** Pencari rute & info sekitar GBK, contoh: /api/venue/search?q=MRT terdekat */
+    @GetMapping("/venue/search")
+    public VenueInfo.SearchResult venueSearch(@RequestParam(defaultValue = "") String q) {
+        return venueService.search(q, 6);
     }
 
     @GetMapping("/sections")

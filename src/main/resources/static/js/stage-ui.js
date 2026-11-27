@@ -5,7 +5,7 @@
 import { GBKStadium } from './stadium3d.js';
 import { renderPlan } from './plan2d.js';
 
-export function setupStage({ sections, eventType, stagePosition, onSelect }) {
+export function setupStage({ sections, eventType, stagePosition, eventId = null, onSelect }) {
     const byCode = Object.fromEntries(sections.map(s => [s.code, s]));
     const loader = document.getElementById('canvasLoader');
     const tip = document.getElementById('hoverTip');
@@ -14,7 +14,7 @@ export function setupStage({ sections, eventType, stagePosition, onSelect }) {
     try {
         stadium = new GBKStadium(document.getElementById('stadium3d'), {
             sections, eventType, stagePosition,
-            onSelect: code => onSelect(code, '3d'),
+            onSelect: (code, point) => confirmZone(code, point).then(c => onSelect(c, '3d')),
             onHover: code => {
                 if (!code) { tip.hidden = true; return; }
                 const s = byCode[code];
@@ -22,6 +22,7 @@ export function setupStage({ sections, eventType, stagePosition, onSelect }) {
                 tip.hidden = false;
             }
         });
+        if (window.GBK) window.GBK.stadium = stadium;   // akses debug dari console browser
         loader.classList.add('done');
         setTimeout(() => loader.remove(), 600);
     } catch (e) {
@@ -30,9 +31,9 @@ export function setupStage({ sections, eventType, stagePosition, onSelect }) {
         loader.textContent = 'WebGL tidak didukung di perangkat ini. Silakan gunakan Denah 2D.';
     }
 
-    const plan = renderPlan(document.getElementById('plan2d'), {
-        sections, eventType, stagePosition, onSelect: code => onSelect(code, '2d')
-    });
+    // denah 2D: tab besar + denah mini di panel kategori
+    const plans = ['plan2d', 'planMini'].map(id => document.getElementById(id)).filter(Boolean)
+        .map(elm => renderPlan(elm, { sections, eventType, stagePosition, onSelect: code => onSelect(code, '2d') }));
 
     // tab 3D / 2D
     const view3d = document.getElementById('view3d'), view2d = document.getElementById('view2d');
@@ -70,7 +71,7 @@ export function setupStage({ sections, eventType, stagePosition, onSelect }) {
             document.querySelectorAll('#sectionList .section-item').forEach(b => b.classList.toggle('active', b.dataset.section === code));
             stadium?.setSelected(code);
             if (focus) stadium?.focusSection(code);
-            plan.setSelected(code);
+            plans.forEach(p => p.setSelected(code));
             document.querySelectorAll('.view-controls [data-view]').forEach(b => b.classList.remove('active'));
         }
     };
@@ -85,7 +86,26 @@ export function sectionDetailHtml(s, extra = '') {
             <div><dt>Kapasitas simulasi</dt><dd>${s.capacity.toLocaleString('id-ID')}</dd></div>
             <div><dt>Tersedia</dt><dd>${s.available.toLocaleString('id-ID')}</dd></div>
             <div><dt>Jumlah blok</dt><dd>${s.blockCount}</dd></div>
-        </dl>${extra}`;
+        </dl>
+        ${s.gateInfo ? `<p class="small muted">Pintu masuk: <strong>${s.gateInfo}</strong></p>` : ''}${extra}`;
+}
+
+/**
+ * Konfirmasi tribun hasil klik 3D ke backend Java (StadiumZoneService).
+ * Jika server tidak bisa dihubungi, pakai hasil klasifikasi lokal (aturan yang sama).
+ */
+async function confirmZone(localCode, point) {
+    if (!point) return localCode;
+    try {
+        const q = new URLSearchParams({ x: point.x, y: point.y, z: point.z });
+        const res = await fetch(`/api/stadium/zone?${q}`);
+        if (!res.ok) return localCode;
+        const dto = await res.json();
+        if (dto.code !== localCode) console.warn('Zona 3D dikoreksi server:', localCode, '->', dto.code);
+        return dto.code;
+    } catch {
+        return localCode;
+    }
 }
 
 export const rupiah = n => 'Rp' + Number(n).toLocaleString('id-ID');

@@ -37,6 +37,10 @@ public class StadiumSection {
 
     private boolean premium;
 
+    /** Pintu masuk & area, mis. "Gate 1 · Royal Lounge". */
+    @Column(length = 80)
+    private String gateInfo;
+
     private int sortOrder;
 
     protected StadiumSection() { }
@@ -68,6 +72,9 @@ public class StadiumSection {
     public int getRowsPerBlock() { return rowsPerBlock; }
     public int getSeatsPerRow() { return seatsPerRow; }
     public String getPositionInfo() { return positionInfo; }
+    public void setName(String name) { this.name = name; }
+    public String getGateInfo() { return gateInfo; }
+    public void setGateInfo(String gateInfo) { this.gateInfo = gateInfo; }
     public boolean isPremium() { return premium; }
     public int getSortOrder() { return sortOrder; }
 }

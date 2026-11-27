@@ -9,6 +9,7 @@ import com.gbkarena.service.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.util.List;
 
@@ -16,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /** Integration test: alur reserve -> confirm -> tiket, dengan database H2 + data dummy. */
 @SpringBootTest
+@ActiveProfiles("test")
 class BookingFlowTest {
 
     @Autowired EventService eventService;
@@ -25,6 +27,7 @@ class BookingFlowTest {
     @Autowired TicketService ticketService;
     @Autowired QrCodeService qrCodeService;
     @Autowired SeatRepository seatRepository;
+    @Autowired TicketPdfService ticketPdfService;
 
     private List<Long> availableSeats(Long eventId, String section, int n) {
         return seatService.seatMap(eventId, section).blocks().stream()
@@ -83,6 +86,11 @@ class BookingFlowTest {
         assertTrue(ticketService.verify(t.getTicketNumber()).valid());
         byte[] png = qrCodeService.png(t.getQrPayload(), 200);
         assertEquals((byte) 0x89, png[0]); // signature PNG
+
+        // PDF e-ticket: satu halaman per tiket, diawali signature %PDF
+        byte[] pdf = ticketPdfService.render(bookingService.get(b.getBookingCode()));
+        assertEquals("%PDF", new String(pdf, 0, 4));
+        assertTrue(pdf.length > 5_000);
 
         // konfirmasi ulang idempoten
         bookingService.confirm(b.getBookingCode(), form());

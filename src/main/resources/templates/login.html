@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Masuk')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="page">
+    <section class="container auth-wrap">
+        <form th:action="@{/login}" method="post" class="card auth-card">
+            <span class="eyebrow">Akun GBK Arena</span>
+            <h1>Masuk</h1>
+            <p class="muted">Masuk untuk melihat semua tiket Anda dan checkout lebih cepat.</p>
+            <div th:if="${param.error}" class="alert alert-error" role="alert">Email atau password salah.</div>
+            <div th:if="${param.registered}" class="alert alert-success" role="status">Akun dibuat. Silakan masuk.</div>
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="username" required autofocus>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg btn-block">Masuk</button>
+            <p class="muted small auth-switch">Belum punya akun? <a th:href="@{/register}">Daftar gratis</a></p>
+            <p class="muted small">Akun demo: <code>demo@gbkarena.test</code> / <code>demo12345</code></p>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -13,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /** Test controller MVC & REST API. */
 @SpringBootTest
+@ActiveProfiles("test")
 @AutoConfigureMockMvc
 class WebLayerTest {
 
@@ -41,6 +43,25 @@ class WebLayerTest {
         mvc.perform(get("/api/events/1/sections/VVIP/seats")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.section.code").value("VVIP"))
                 .andExpect(jsonPath("$.blocks.length()").value(2));
+    }
+
+    @Test
+    void venueApiReturnsGoogleMapsData() throws Exception {
+        mvc.perform(get("/api/venue")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Stadion Utama Gelora Bung Karno"))
+                .andExpect(jsonPath("$.directionsUrl").value(org.hamcrest.Matchers.startsWith("https://www.google.com/maps/dir/")))
+                .andExpect(jsonPath("$.accessPoints.length()").value(12));
+        mvc.perform(get("/api/venue/search").param("q", "Stasiun MRT terdekat"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.places[0].category").value("TRANSIT"))
+                .andExpect(jsonPath("$.embedUrl").value(org.hamcrest.Matchers.containsString("output=embed")));
+        mvc.perform(get("/api/venue/search").param("q", "restoran dan kafe"))
+                .andExpect(jsonPath("$.places[0].category").value("FOOD"))
+                .andExpect(jsonPath("$.places.length()").value(3));
+        mvc.perform(get("/api/venue/search").param("q", "Stasiun MRT dan halte TransJakarta terdekat ke Stadion Utama GBK"))
+                .andExpect(jsonPath("$.places.length()").value(4));
+        mvc.perform(get("/events/jakarta-thunder-vs-surabaya-sharks"))
+                .andExpect(content().string(containsString("maps.google.com/maps?q=")));
     }
 
     @Test

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<body>
+<!-- Lokasi Stadion & Panduan Akses GBK: Google Maps embed (tanpa API key) + data titik dari VenueService (Java) -->
+<section th:fragment="venueMap" class="container venue" id="lokasi" th:with="v=${@venueService.info()}">
+    <div class="venue-head">
+        <div>
+            <h2>Lokasi Stadion &amp; Panduan Akses GBK</h2>
+            <p class="muted">Peta interaktif Google Maps beserta informasi transit, parkir, dan kuliner di sekitar kawasan GBK.</p>
+        </div>
+        <div class="venue-filters" role="tablist" aria-label="Filter titik">
+            <button type="button" class="vf active" data-filter="ALL" th:attr="data-embed=${v.mapEmbedUrl}">Semua Titik</button>
+            <button type="button" class="vf" data-filter="STADIUM" th:attr="data-embed=${v.mapEmbedUrl}">Stadion GBK</button>
+            <button type="button" class="vf" data-filter="TRANSIT" th:attr="data-embed=${@venueService.search('Stasiun MRT dan halte TransJakarta', 1).embedUrl()}">MRT &amp; Transit</button>
+            <button type="button" class="vf" data-filter="FOOD" th:attr="data-embed=${@venueService.search('restoran kafe', 1).embedUrl()}">Kuliner Sekitar</button>
+        </div>
+    </div>
+
+    <div class="venue-grid">
+        <div class="venue-left">
+            <div class="map-card">
+                <div class="map-toggle" role="tablist" aria-label="Jenis peta">
+                    <button type="button" class="active" data-map-type="m">Peta</button>
+                    <button type="button" data-map-type="k">Satelit</button>
+                </div>
+                <a class="map-open" th:href="${v.mapsUrl}" target="_blank" rel="noopener" title="Buka di Google Maps" aria-label="Buka di Google Maps">&#x2197;</a>
+                <iframe class="map-frame" id="venueMap" th:src="${v.mapEmbedUrl}" title="Peta lokasi Stadion Utama Gelora Bung Karno"
+                        loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+            </div>
+            <div class="place-grid" id="placeGrid">
+                <a th:each="p : ${v.accessPoints}" class="place-card" th:href="${p.mapsUrl}" target="_blank" rel="noopener"
+                   th:attr="data-category=${p.category},data-embed=${p.embedUrl}">
+                    <span class="place-top">
+                        <span class="place-icon" th:text="${p.icon}" th:classappend="'c-' + ${#strings.toLowerCase(p.category)}">S</span>
+                        <strong th:text="${p.name}">Nama</strong>
+                        <span class="place-ext" aria-hidden="true">&#x2197;</span>
+                    </span>
+                    <small th:text="${p.address}">alamat</small>
+                </a>
+            </div>
+        </div>
+
+        <aside class="route-panel" aria-labelledby="routeTitle">
+            <div class="route-head">
+                <h3 id="routeTitle"><span aria-hidden="true">&#10148;</span> Pencari Rute &amp; Info Sekitar GBK</h3>
+                <button type="button" class="btn btn-ghost btn-sm" id="myLocation">&#9678; Lokasi Saya</button>
+            </div>
+            <div class="route-suggest">
+                <button type="button" class="suggest">Stasiun MRT dan halte TransJakarta terdekat ke Stadion Utama GBK</button>
+                <button type="button" class="suggest">Lokasi parkir resmi dan akses pintu masuk kawasan GBK</button>
+                <button type="button" class="suggest">Restoran dan kafe populer terdekat di sekitar kawasan GBK</button>
+            </div>
+            <form class="route-search" id="routeSearch" role="search">
+                <input type="search" id="routeQuery" placeholder="Cari: MRT, parkir, restoran, Istora..." aria-label="Cari info sekitar GBK" maxlength="120">
+                <button type="submit" class="btn btn-primary btn-sm">&#128269; Cari</button>
+            </form>
+            <div class="route-results" id="routeResults" aria-live="polite">
+                <p class="muted small">Pilih saran di atas, ketik pencarian, atau tekan <strong>Lokasi Saya</strong> untuk melihat rute dari posisi Anda ke GBK.</p>
+            </div>
+            <div class="route-actions">
+                <a class="btn btn-primary btn-block" th:href="${v.directionsUrl}" target="_blank" rel="noopener" id="routeDirections">Petunjuk Arah ke GBK</a>
+            </div>
+            <p class="map-note small muted">Peta dari Google Maps. Data titik dikurasi di server (Java). Rute & jadwal transportasi dapat berubah.</p>
+        </aside>
+    </div>
+</section>
+</body>
+</html>

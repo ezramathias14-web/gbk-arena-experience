@@ -4,3 +4,5 @@ target/
 .vscode/
 *.log
 hs_err_pid*.log
+.claude/
+data/

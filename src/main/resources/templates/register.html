@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<head th:replace="~{fragments/layout :: head('Daftar')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: navbar}"></header>
+<main class="page">
+    <section class="container auth-wrap">
+        <form th:action="@{/register}" th:object="${form}" method="post" class="card auth-card" novalidate>
+            <span class="eyebrow">Akun GBK Arena</span>
+            <h1>Daftar</h1>
+            <p class="muted">Pernah checkout sebagai tamu? Daftar dengan email yang sama, tiket lama akan muncul di akun Anda.</p>
+            <div th:if="${error}" class="alert alert-error" role="alert" th:text="${error}"></div>
+            <div class="field">
+                <label for="fullName">Nama lengkap</label>
+                <input id="fullName" type="text" th:field="*{fullName}" autocomplete="name" required>
+                <small class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></small>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" th:field="*{email}" autocomplete="email" required>
+                    <small class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+                </div>
+                <div class="field">
+                    <label for="phone">No. HP (opsional)</label>
+                    <input id="phone" type="tel" th:field="*{phone}" autocomplete="tel">
+                    <small class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></small>
+                </div>
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" type="password" th:field="*{password}" autocomplete="new-password" minlength="8" required>
+                    <small class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small>
+                </div>
+                <div class="field">
+                    <label for="confirmPassword">Ulangi password</label>
+                    <input id="confirmPassword" type="password" th:field="*{confirmPassword}" autocomplete="new-password" required>
+                    <small class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></small>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg btn-block">Buat Akun</button>
+            <p class="muted small auth-switch">Sudah punya akun? <a th:href="@{/login}">Masuk</a></p>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -4,8 +4,11 @@ import com.gbkarena.model.Booking;
 import com.gbkarena.model.Ticket;
 import com.gbkarena.service.BookingService;
 import com.gbkarena.service.QrCodeService;
+import com.gbkarena.service.TicketPdfService;
 import com.gbkarena.service.TicketService;
 import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -22,11 +25,27 @@ public class TicketController {
     private final BookingService bookingService;
     private final TicketService ticketService;
     private final QrCodeService qrCodeService;
+    private final TicketPdfService ticketPdfService;
 
-    public TicketController(BookingService bookingService, TicketService ticketService, QrCodeService qrCodeService) {
+    public TicketController(BookingService bookingService, TicketService ticketService, QrCodeService qrCodeService,
+                            TicketPdfService ticketPdfService) {
         this.bookingService = bookingService;
         this.ticketService = ticketService;
         this.qrCodeService = qrCodeService;
+        this.ticketPdfService = ticketPdfService;
+    }
+
+    /** Unduh semua tiket dalam satu booking sebagai file PDF (dibuat oleh Java/OpenPDF). */
+    @GetMapping(value = "/tickets/{code}/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    public ResponseEntity<byte[]> pdf(@PathVariable String code) {
+        Booking booking = bookingService.get(code);
+        byte[] pdf = ticketPdfService.render(booking);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment().filename("E-Ticket-" + booking.getBookingCode() + ".pdf").build().toString())
+                .contentType(MediaType.APPLICATION_PDF)
+                .cacheControl(CacheControl.noStore())
+                .body(pdf);
     }
 
     /** E-ticket untuk satu booking (satu kartu per kursi). */

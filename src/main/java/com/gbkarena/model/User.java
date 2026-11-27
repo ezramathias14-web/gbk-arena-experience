@@ -20,6 +20,13 @@ public class User {
     @Column(length = 30)
     private String phone;
 
+    /** Hash BCrypt. Null = pengguna tamu (checkout tanpa akun) yang belum mendaftar. */
+    @Column(length = 100)
+    private String passwordHash;
+
+    @Column(length = 20)   // nullable agar kolom bisa ditambahkan ke database lama (ddl-auto=update)
+    private String role = "USER";
+
     private LocalDateTime createdAt = LocalDateTime.now();
 
     protected User() { }
@@ -38,4 +45,8 @@ public class User {
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public String getPasswordHash() { return passwordHash; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+    public String getRole() { return role == null ? "USER" : role; }
+    public boolean isRegistered() { return passwordHash != null; }
 }

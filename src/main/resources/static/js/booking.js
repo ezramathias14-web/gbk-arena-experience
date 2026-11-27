@@ -20,6 +20,7 @@ const stage = setupStage({
     sections: cfg.sections,
     eventType: cfg.eventType,
     stagePosition: cfg.stagePosition,
+    eventId: cfg.eventId,
     onSelect: code => selectSection(code)
 });
 
@@ -57,8 +58,6 @@ async function loadSeatMap(code, keepBlock = false) {
         state.map = await res.json();
         // perbarui ketersediaan di daftar & cache
         byCode[code].available = state.map.section.available;
-        const item = document.querySelector(`#sectionList [data-section="${code}"] small`);
-        if (item) item.textContent = `${state.map.section.available} / ${state.map.section.capacity} kursi tersedia`;
         const blocks = state.map.blocks.map(b => b.code);
         if (!keepBlock || !blocks.includes(state.block)) state.block = blocks[0];
         renderBlockTabs();
@@ -143,8 +142,28 @@ function showSeatInfo(seat) {
     $('seatInfo').innerHTML = `
         <div class="si-title"><span>${s.name} &middot; ${seat.label}</span><span>${s.priceLabel}</span></div>
         <dl><div><dt>Blok</dt><dd>${seat.block}</dd></div><div><dt>Baris</dt><dd>${seat.row}</dd></div><div><dt>Kursi</dt><dd>${seat.number}</dd></div></dl>
-        <p class="small muted" style="margin:.4rem 0 0">${chosen ? 'Kursi ditambahkan ke pesanan.' : 'Kursi dihapus dari pesanan.'}</p>`;
+        <p class="small muted" style="margin:.4rem 0 .5rem">${chosen ? 'Kursi ditambahkan ke pesanan.' : 'Kursi dihapus dari pesanan.'}</p>
+        ${stage.stadium ? '<button type="button" class="btn btn-ghost btn-sm btn-block" id="seatViewBtn">&#128065; Lihat dari kursi ini (3D)</button>' : ''}`;
+    $('seatViewBtn')?.addEventListener('click', () => viewFromSeat(seat));
 }
+
+/** Scene 3D: pandangan dari kursi yang dipilih. */
+function viewFromSeat(seat) {
+    const blocks = state.map.blocks;
+    const blockIndex = blocks.findIndex(b => b.code === seat.block);
+    const rows = blocks[blockIndex].rows;
+    const rowIndex = rows.findIndex(r => r.label === seat.row);
+    const seats = rows[rowIndex].seats;
+    document.querySelector('.stage-tabs .tab[data-tab="3d"]').click();
+    stage.stadium.viewFromSeat({
+        code: state.section, blockIndex, blockCount: blocks.length, rowIndex, rowCount: rows.length,
+        seatIndex: seats.findIndex(x => x.id === seat.id), seatCount: seats.length
+    });
+    $('seatViewLabel').textContent = `${byCode[state.section].name} · ${seat.label}`;
+    $('seatViewBadge').hidden = false;
+    $('view3d').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+$('seatViewExit').addEventListener('click', () => { stage.stadium?.exitSeatView(); $('seatViewBadge').hidden = true; });
 
 /* ------------------------------------------------------------- ringkasan */
 function updateCart() {

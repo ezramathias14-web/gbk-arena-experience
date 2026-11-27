@@ -32,8 +32,8 @@
         </div>
 
         <aside class="side-panel">
-            <h3>Kategori Tribun</h3>
-            <ul th:replace="~{fragments/layout :: sectionLegend(${sections})}"></ul>
+            <h3 class="picker-title">Kategori Tribun</h3>
+            <div th:replace="~{fragments/layout :: sectionLegend(${sections})}"></div>
 
             <div class="section-detail" id="sectionDetail">
                 <p class="muted">Klik tribun pada model 3D atau daftar di atas untuk melihat detail.</p>
@@ -62,6 +62,9 @@
             </figcaption>
         </figure>
     </section>
+
+    <div class="section pt-0"></div>
+    <section th:replace="~{fragments/venue :: venueMap}"></section>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>

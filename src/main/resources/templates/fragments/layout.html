@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="id">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="id">
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -29,7 +29,9 @@
             <a th:href="@{/events(type='football')}">Football</a>
             <a th:href="@{/events(type='concert')}">Concert</a>
             <a th:href="@{/stadium}" th:classappend="${page == 'stadium'} ? 'active'">Stadion 3D</a>
-            <a th:href="@{/my-tickets}" th:classappend="${page == 'tickets'} ? 'active'">Tiket Saya</a>
+            <a th:href="@{/my-tickets}" th:classappend="${page == 'tickets'} ? 'active'" sec:authorize="!isAuthenticated()">Tiket Saya</a>
+            <a th:href="@{/login}" th:classappend="${page == 'account'} ? 'active'" sec:authorize="!isAuthenticated()">Masuk</a>
+            <a th:href="@{/account}" th:classappend="${page == 'account'} ? 'active'" sec:authorize="isAuthenticated()">Akun Saya</a>
             <a th:href="@{/events}" class="btn btn-primary btn-sm nav-cta">Beli Tiket</a>
         </nav>
     </div>
@@ -69,7 +71,7 @@
         <div>
             <h4>Lokasi</h4>
             <p>Stadion Utama Gelora Bung Karno<br>Jl. Pintu Satu Senayan, Gelora,<br>Tanah Abang, Jakarta Pusat 10270</p>
-            <p class="muted small">Kapasitas simulasi tribun: lihat halaman Stadion 3D</p>
+            <a th:href="${@venueService.info().directionsUrl}" target="_blank" rel="noopener">Petunjuk arah (Google Maps) &rarr;</a>
         </div>
     </div>
     <div class="container footer-bottom">
@@ -80,6 +82,7 @@
 
 <th:block th:fragment="scripts">
     <script th:src="@{/js/main.js}"></script>
+    <script th:src="@{/js/venue.js}" defer></script>
 </th:block>
 
 <!-- Import map Three.js (dipakai halaman 3D) -->
@@ -95,18 +98,23 @@
 </th:block>
 
 <!-- Legenda kategori tribun -->
-<ul th:fragment="sectionLegend(sections)" class="section-list" id="sectionList">
-    <li th:each="s : ${sections}">
-        <button type="button" class="section-item" th:attr="data-section=${s.code}">
-            <span class="swatch" th:style="'background:' + ${s.color}"></span>
-            <span class="section-meta">
-                <strong th:text="${s.name}">VVIP</strong>
-                <small th:text="${s.available} + ' / ' + ${s.capacity} + ' kursi tersedia'">tersedia</small>
-            </span>
-            <span class="section-price" th:text="${s.priceLabel}">Rp</span>
-        </button>
-    </li>
-</ul>
+<div th:fragment="sectionLegend(sections)" class="tier-picker">
+    <p class="muted small picker-hint">Klik peta stadion atau kartu di bawah</p>
+    <div id="planMini" class="plan2d plan-mini" aria-label="Denah kategori tribun"></div>
+    <ul class="section-list" id="sectionList">
+        <li th:each="s : ${sections}">
+            <button type="button" class="section-item tier-pick" th:attr="data-section=${s.code}"
+                    th:style="'--c:' + ${s.color}" th:aria-label="${s.name} + ', ' + ${s.priceLabel}">
+                <span class="tp-name"><i class="tp-dot"></i><span th:text="${s.name}">VVIP Royal Box</span></span>
+                <span class="tp-row">
+                    <span class="tp-price" th:text="${s.priceLabel}">Rp2.500.000</span>
+                    <span class="tp-cap" th:text="${#numbers.formatInteger(s.capacity, 1, 'POINT')} + ' kursi'">144 kursi</span>
+                </span>
+                <span class="tp-gate" th:text="${s.gateInfo}">Gate 1 · Royal Lounge</span>
+            </button>
+        </li>
+    </ul>
+</div>
 
 <!-- Panel kontrol kamera 3D -->
 <div th:fragment="viewControls" class="view-controls" role="toolbar" aria-label="Kontrol kamera 3D">

@@ -15,11 +15,11 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { GEO, SEGMENTS, ellipsePoint, sectionCenterAngle } from './stadium-layout.js';
+import { GEO, SEGMENTS, ZONE_RULES, ellipsePoint, ovalNormal, sectionCenterAngle, classifyPoint, cornerBoundaryAngle, zLimitAngle } from './stadium-layout.js';
 
 const VIEWS = {
-    isometric: { pos: [215, 160, 215], target: [0, 6, 0] },
-    aerial:    { pos: [0, 400, 1],     target: [0, 0, 0] },
+    isometric: { pos: [235, 175, 235], target: [0, 6, 0] },
+    aerial:    { pos: [0, 470, 1],     target: [0, 0, 0] },
     sideline:  { pos: [-102, 36, 0],   target: [30, 2, 0] },
     goal:      { pos: [0, 37, 122],    target: [0, 2, -12] }
 };
@@ -95,7 +95,7 @@ export class GBKStadium {
         this.controls.dampingFactor = 0.08;
         this.controls.minDistance = 30;
         this.controls.maxDistance = 720;
-        this.controls.maxPolarAngle = Math.PI * 0.48;
+        this.controls.maxPolarAngle = Math.PI * 0.497;
         this.controls.autoRotateSpeed = 1.0;
         this.controls.addEventListener('start', () => { this.tween = null; });
     }
@@ -118,6 +118,24 @@ export class GBKStadium {
         return g;
     }
 
+    /** Shape oval (bentuk lintasan) pada offset d, opsional dengan lubang pada offset dHole. */
+    #ovalShape(d, dHole = null, n = 160) {
+        const pts = i => { const p = ellipsePoint(360 * i / n, d); return new THREE.Vector2(p.x, -p.z); };
+        const shape = new THREE.Shape(Array.from({ length: n }, (_, i) => pts(i)));
+        if (dHole !== null) {
+            const hole = new THREE.Path(Array.from({ length: n }, (_, i) => { const p = ellipsePoint(360 * (n - i) / n, dHole); return new THREE.Vector2(p.x, -p.z); }));
+            shape.holes.push(hole);
+        }
+        return shape;
+    }
+
+    #flatOval(d, color, y, dHole = null, roughness = 0.9) {
+        const m = new THREE.Mesh(new THREE.ShapeGeometry(this.#ovalShape(d, dHole)), new THREE.MeshStandardMaterial({ color, roughness }));
+        m.rotation.x = -Math.PI / 2; m.position.y = y;
+        this.scene.add(m);
+        return m;
+    }
+
     #buildEnvironment() {
         // langit
         const starGeo = new THREE.BufferGeometry();
@@ -136,9 +154,9 @@ export class GBKStadium {
             this.scene.add(m);
         };
         flat(new THREE.CircleGeometry(2200, 64), 0x070b14, -0.1);
-        flat(new THREE.CircleGeometry(1, 96), 0x0f2416, -0.06, GEO.AX + 260, GEO.AZ + 260);
-        flat(new THREE.CircleGeometry(1, 96), 0x3a4050, -0.03, GEO.AX + 95, GEO.AZ + 95);
-        flat(new THREE.RingGeometry(0.93, 1, 128), 0x5b6272, -0.02, GEO.AX + 140, GEO.AZ + 140); // jalan lingkar
+        this.#flatOval(260, 0x0f2416, -0.06);            // kawasan hijau GBK
+        this.#flatOval(95, 0x3a4050, -0.03);             // plaza beton sekeliling stadion
+        this.#flatOval(140, 0x5b6272, -0.02, 128);       // jalan lingkar
 
         // pepohonan kawasan GBK (hutan kota)
         const trees = 460;
@@ -151,9 +169,9 @@ export class GBKStadium {
         for (let i = 0; placed < trees && i < trees * 3; i++) {
             const deg = Math.random() * 360;
             if ([0, 90, 180, 270].some(a => Math.abs(((deg - a + 540) % 360) - 180) < 5)) continue; // jalan masuk
-            const k = 1.02 + Math.random() * 0.9;
-            const t = deg * Math.PI / 180;
-            const x = (GEO.AX + 105) * k * Math.cos(t), z = (GEO.AZ + 105) * k * Math.sin(t);
+            const dd = 100 + Math.random() * 150;
+            if (Math.abs(dd - 134) < 9) continue;                                   // jalan lingkar
+            const { x, z } = ellipsePoint(deg, dd);
             const s = 0.7 + Math.random() * 0.7;
             q.setFromAxisAngle(up, Math.random() * Math.PI);
             m.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(s, s, s));
@@ -222,19 +240,17 @@ export class GBKStadium {
     }
 
     #buildField() {
-        // lintasan atletik merah + garis lintasan
-        const track = new THREE.Mesh(new THREE.CircleGeometry(1, 128), new THREE.MeshStandardMaterial({ color: 0xb4442e, roughness: 0.85 }));
-        track.rotation.x = -Math.PI / 2; track.scale.set(GEO.AX, GEO.AZ, 1); track.position.y = 0.02;
-        this.scene.add(track);
-        const laneMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 });
-        for (let i = 1; i <= 8; i++) {
-            const k = 1.2 * i;
-            const p = new THREE.EllipseCurve(0, 0, GEO.AX - k, GEO.AZ - k).getPoints(180).map(v => new THREE.Vector3(v.x, 0.05, v.y));
-            this.scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(p), laneMat));
+        // lintasan atletik 400 m (8 lajur, merah) mengikuti bentuk oval GBK + area aman
+        const T = GEO.track;
+        this.#flatOval(0, 0x9c3a29, 0.01);                       // area aman sampai tepi tribun
+        this.#flatOval(T.outerD, 0xb4442e, 0.02);                 // lintasan
+        const laneMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 });
+        for (let i = 0; i <= T.lanes; i++) {
+            const d = T.innerD + i * T.laneWidth;
+            const p = Array.from({ length: 241 }, (_, k) => { const q = ellipsePoint(360 * k / 240, d); return new THREE.Vector3(q.x, 0.05, q.z); });
+            this.scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p), laneMat));
         }
-        const infield = new THREE.Mesh(new THREE.CircleGeometry(1, 128), new THREE.MeshStandardMaterial({ color: 0x2a7a35, roughness: 0.95 }));
-        infield.rotation.x = -Math.PI / 2; infield.scale.set(GEO.AX - 10.5, GEO.AZ - 10.5, 1); infield.position.y = 0.06;
-        this.scene.add(infield);
+        this.#flatOval(T.innerD, 0x2a7a35, 0.06, null, 0.95);    // area dalam (rumput & D-area)
 
         const { tex, w, l } = this.#pitchTexture();
         const pitch = new THREE.Mesh(new THREE.PlaneGeometry(w, l),
@@ -256,7 +272,7 @@ export class GBKStadium {
             .forEach(([x, z, ry, len]) => {
                 if (this.eventType === 'CONCERT' && x === 0) return;
                 const b = new THREE.Mesh(new THREE.PlaneGeometry(len, 0.95), adMat);
-                b.position.set(x, 0.55, z); b.rotation.y = ry;
+                b.position.set(x, 0.55, z); b.rotation.y = ry + Math.PI;   // menghadap penonton di tribun
                 this.scene.add(b);
             });
 
@@ -321,9 +337,10 @@ export class GBKStadium {
         add(this.#band(L.d0 - 0.15, L.h0, L.d0 - 0.15, L.h0 + 1.1),
             new THREE.MeshStandardMaterial({ color: 0xcfe2f5, transparent: true, opacity: 0.25, side: THREE.DoubleSide, depthWrite: false }));
         // beton di bawah tribun & concourse
-        add(this.#band(L.d0, L.h0 - 0.3, L.d1, L.h1 - 0.3), concrete);
+        // beton di bawah tribun juga bisa diklik, agar klik di celah tangga tetap terdeteksi
+        this.pickables.push(add(this.#band(L.d0, L.h0 - 0.3, L.d1, L.h1 - 0.3), concrete));
         add(this.#band(L.d1, L.h1, U.d0, L.h1), concrete);
-        add(this.#band(U.d0, U.h0 - 0.3, U.d1, U.h1 - 0.3), concrete);
+        this.pickables.push(add(this.#band(U.d0, U.h0 - 0.3, U.d1, U.h1 - 0.3), concrete));
         add(this.#band(U.d1, U.h1, U.d1, U.h1 + 2.6), white);                 // dinding belakang tribun atas
         add(this.#band(U.d1, U.h1 + 2.6, GEO.facade.d, U.h1 + 2.6), concrete); // concourse atas
 
@@ -335,30 +352,24 @@ export class GBKStadium {
         add(this.#band(U.d0 - 0.4, L.h1 + 0.4, U.d0 - 0.4, U.h0 - 1.9, { a0: 160, a1: 200, segs: 40 }),
             new THREE.MeshStandardMaterial({ color: 0x9ec4ea, emissive: 0xffd7a0, emissiveIntensity: 0.55, transparent: true, opacity: 0.9, side: THREE.DoubleSide }));
 
-        // pijakan tribun (target klik) + kumpulkan posisi kursi
-        const seatData = new Map();
+        // pijakan tribun (target klik). Kategori TIDAK melekat pada segmen: setiap kursi dan setiap titik klik
+        // diklasifikasikan secara geografis lewat classifyPoint() (aturan yang sama dengan Java).
+        const seatData = new Map([...this.sections.keys()].map(code => [code, { matrices: [], real: [] }]));
+        const treadMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide });
         SEGMENTS.forEach(seg => {
-            const s = this.sections.get(seg.code);
-            const color = s ? s.color : '#888888';
-            if (!this.materials.has(seg.code)) {
-                this.materials.set(seg.code, new THREE.MeshStandardMaterial({
-                    vertexColors: true, roughness: 0.95, side: THREE.DoubleSide,
-                    emissive: new THREE.Color(color), emissiveIntensity: 0
-                }));
-                seatData.set(seg.code, { matrices: [], real: [] });
-            }
             const tier = seg.tier === 'lower' ? L : U;
-            const mesh = new THREE.Mesh(this.#stepGeometry(seg.a0, seg.a1, tier, color), this.materials.get(seg.code));
-            mesh.userData.code = seg.code;
+            const mesh = new THREE.Mesh(this.#stepGeometry(seg.a0, seg.a1, tier, '#8c93a3'), treadMat);
+            mesh.userData.tier = seg.tier;
             this.scene.add(mesh);
             this.pickables.push(mesh);
-            this.#collectSeats(seg, tier, seatData.get(seg.code));
+            this.#collectSeats(seg, tier, seatData);
         });
 
         // kursi: satu InstancedMesh per kategori, warna merah-putih per kursi
         const seatGeo = GBKStadium.#seatGeometry();
         this.seatCount = 0;
         seatData.forEach(({ matrices, real }, code) => {
+            if (!matrices.length) return;
             const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0.05, emissive: 0xffffff, emissiveIntensity: 0.04 });
             const mesh = new THREE.InstancedMesh(seatGeo, mat, matrices.length);
             const realArr = new Float32Array(matrices.length * 3), catArr = new Float32Array(matrices.length * 3);
@@ -397,10 +408,11 @@ export class GBKStadium {
         return hash(bx * 13 + r * 5 + 3) > 0.82 ? GBK_GREY : GBK_WHITE;
     }
 
-    #collectSeats(seg, tier, out) {
+    /** Hitung kursi tiap baris pada satu segmen, lalu kelompokkan per kategori hasil classifyPoint(). */
+    #collectSeats(seg, tier, byCode) {
         const { d0, d1, h0, h1, rows } = tier;
         const upper = seg.tier === 'upper';
-        const spacing = seg.code === 'VVIP' || seg.code === 'VIP' ? 1.12 : 0.98;
+        const spacing = 0.98;
         const dummy = new THREE.Object3D();
         for (let r = 0; r < rows; r++) {
             const da = d0 + (d1 - d0) * r / rows, db = d0 + (d1 - d0) * (r + 1) / rows;
@@ -412,16 +424,18 @@ export class GBKStadium {
                 len += Math.hypot(p.x - prev.x, p.z - prev.z); prev = p;
             }
             const n = Math.max(1, Math.floor(len / spacing));
-            const A = GEO.AX + d, B = GEO.AZ + d;
             for (let i = 0; i < n; i++) {
                 const deg = seg.a0 + (seg.a1 - seg.a0) * (i + 0.5) / n;
-                const t = deg * Math.PI / 180;
                 const p = ellipsePoint(deg, d);
                 dummy.position.set(p.x, ha, p.z);
-                dummy.rotation.set(0, Math.atan2(-Math.cos(t) / A, -Math.sin(t) / B), 0);
+                const nrm = ovalNormal(deg, d);                 // kursi menghadap ke dalam (ke lapangan)
+                dummy.rotation.set(0, Math.atan2(-nrm.x, -nrm.z), 0);
                 dummy.updateMatrix();
+                const code = classifyPoint(p.x, ha, p.z);
+                const out = byCode.get(code);
+                if (!out) continue;
                 out.matrices.push(dummy.matrix.clone());
-                out.real.push(seg.code === 'VVIP' ? GBK_RED : this.#seatColor(upper, r, rows, deg));
+                out.real.push(code === 'VVIP' ? GBK_RED : this.#seatColor(upper, r, rows, deg));
             }
         }
     }
@@ -486,7 +500,8 @@ export class GBKStadium {
         const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
         for (let i = 0; i < masts; i++) {
             const a = 360 * i / masts, d = R.dIn + 6, p = ellipsePoint(a, d);
-            q.setFromAxisAngle(up, -a * Math.PI / 180);
+            const nr = ovalNormal(a, d);
+            q.setFromAxisAngle(up, Math.atan2(nr.x, nr.z) - Math.PI / 2);
             m.compose(new THREE.Vector3(p.x, hAt(d), p.z), q, new THREE.Vector3(1, 1, 1));
             mastMesh.setMatrixAt(i, m); flags.setMatrixAt(i, m);
         }
@@ -527,17 +542,38 @@ export class GBKStadium {
         this.facadeMat = new THREE.MeshStandardMaterial({ map: slots(false), emissiveMap: slots(true), emissive: 0xffffff, emissiveIntensity: 0.85, roughness: 0.7, side: THREE.DoubleSide });
         this.scene.add(new THREE.Mesh(this.#band(F.d, 0, F.d, F.h, { segs: 300, u: 95 }), this.facadeMat));
 
-        // kolom putih penopang atap
+        // kolom penopang atap: meruncing ke atas, berdiri di luar fasad, mengikuti oval
         const cols = 96;
-        const colGeo = new THREE.BoxGeometry(1.4, 1, 1.4); colGeo.translate(0, 0.5, 0);
-        const colMesh = new THREE.InstancedMesh(colGeo, new THREE.MeshStandardMaterial({ color: 0xf0f2f6, roughness: 0.5 }), cols);
-        const m = new THREE.Matrix4();
+        const colGeo = new THREE.CylinderGeometry(0.65, 1.25, 1, 8); colGeo.translate(0, 0.5, 0);
+        const white = new THREE.MeshStandardMaterial({ color: 0xf0f2f6, roughness: 0.5 });
+        const colMesh = new THREE.InstancedMesh(colGeo, white, cols);
+        const m = new THREE.Matrix4(), q = new THREE.Quaternion(), yAxis = new THREE.Vector3(0, 1, 0);
+        const hAt = d => R.hIn + (R.hOut - R.hIn) * (d - R.dIn) / (R.dOut - R.dIn);
+        const colD = F.d + 1.8;
         for (let i = 0; i < cols; i++) {
-            const p = ellipsePoint(360 * i / cols, F.d + 1.5);
-            m.makeScale(1, R.hOut + 0.5, 1).setPosition(p.x, 0, p.z);
+            const p = ellipsePoint(360 * i / cols, colD);
+            m.makeScale(1, hAt(colD) + 0.3, 1).setPosition(p.x, 0, p.z);
             colMesh.setMatrixAt(i, m);
         }
         this.scene.add(colMesh);
+
+        // batang miring (strut) dari puncak kolom ke tengah rangka atap kantilever, + balok cincin di puncak kolom
+        const strutGeo = new THREE.CylinderGeometry(0.35, 0.35, 1, 6); strutGeo.translate(0, 0.5, 0);
+        const struts = new THREE.InstancedMesh(strutGeo, white, cols);
+        const from = new THREE.Vector3(), to = new THREE.Vector3(), dir = new THREE.Vector3();
+        const strutD = R.dIn + (R.dOut - R.dIn) * 0.45;
+        for (let i = 0; i < cols; i++) {
+            const a = 360 * i / cols, p0 = ellipsePoint(a, colD), p1 = ellipsePoint(a, strutD);
+            from.set(p0.x, hAt(colD) - 9, p0.z);
+            to.set(p1.x, hAt(strutD) - 3.2, p1.z);
+            dir.subVectors(to, from);
+            q.setFromUnitVectors(yAxis, dir.clone().normalize());
+            m.compose(from, q, new THREE.Vector3(1, dir.length(), 1));
+            struts.setMatrixAt(i, m);
+        }
+        this.scene.add(struts);
+        this.scene.add(new THREE.Mesh(this.#band(colD, hAt(colD) - 1.2, colD, hAt(colD) + 0.3, { segs: 300 }),
+            new THREE.MeshStandardMaterial({ color: 0xe6e9ef, side: THREE.DoubleSide })));
         // lis atap luar
         this.scene.add(new THREE.Mesh(this.#band(R.dOut, R.hOut - 2, R.dOut, R.hOut + 0.4, { segs: 300 }),
             new THREE.MeshStandardMaterial({ color: 0xf0f2f6, side: THREE.DoubleSide })));
@@ -650,7 +686,11 @@ export class GBKStadium {
             this.pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
             this.raycaster.setFromCamera(this.pointer, this.camera);
             const hit = this.raycaster.intersectObjects(this.pickables, false)[0];
-            return hit ? hit.object.userData.code : null;
+            if (!hit) return null;
+            // klasifikasi geografis dari titik yang benar-benar diklik
+            const code = classifyPoint(hit.point.x, hit.point.y, hit.point.z);
+            this.lastPick = { code, x: +hit.point.x.toFixed(2), y: +hit.point.y.toFixed(2), z: +hit.point.z.toFixed(2) };
+            return code;
         };
         el.addEventListener('pointermove', e => {
             if (e.pointerType !== 'mouse') return;
@@ -669,7 +709,7 @@ export class GBKStadium {
             const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
             const quick = performance.now() - down.t < 600;
             down = null;
-            if (moved < 8 && quick) { const code = pick(e); if (code) this.onSelect(code); }
+            if (moved < 8 && quick) { const code = pick(e); if (code) this.onSelect(code, this.lastPick); }
         });
         this.resizeObserver = new ResizeObserver(() => this.resize());
         this.resizeObserver.observe(this.container);
@@ -718,6 +758,7 @@ export class GBKStadium {
     setView(name, animate = true) {
         const v = VIEWS[name] || VIEWS.isometric;
         if (!animate) {
+            this.tween = null;
             this.camera.position.set(...v.pos);
             this.controls.target.set(...v.target);
             this.controls.update();
@@ -739,6 +780,62 @@ export class GBKStadium {
         const len = THREE.MathUtils.clamp(dir.length() * factor, this.controls.minDistance, this.controls.maxDistance);
         const pos = this.controls.target.clone().add(dir.setLength(len));
         this.#animateTo(pos.toArray(), this.controls.target.toArray(), 450);
+    }
+
+    /**
+     * Scene "lihat dari kursi": kamera dipindah ke posisi mata di kursi pilihan (perkiraan posisi 3D
+     * berdasarkan kategori, blok, baris & nomor kursi), memandang ke titik tengah lapangan.
+     * @returns {{x:number,y:number,z:number}} posisi kursi di dunia 3D
+     */
+    viewFromSeat({ code, blockIndex, blockCount, rowIndex, rowCount, seatIndex, seatCount }) {
+        const upperTier = !['VVIP', 'VIP'].includes(code) && (code === 'WEST' || rowIndex >= rowCount / 2);
+        const tier = upperTier ? GEO.upper : GEO.lower;
+        const localRow = upperTier && code !== 'WEST' ? rowIndex - Math.ceil(rowCount / 2) : rowIndex;
+        const localRows = upperTier && code !== 'WEST' ? Math.floor(rowCount / 2) : (upperTier ? rowCount : (code === 'VVIP' || code === 'VIP' ? rowCount : Math.ceil(rowCount / 2)));
+        const fr = (Math.max(0, localRow) + 0.5) / Math.max(1, localRows);
+        const d = tier.d0 + (tier.d1 - tier.d0) * fr;
+        const h = tier.h0 + (tier.h1 - tier.h0) * fr;
+        const b = cornerBoundaryAngle(d), vv = zLimitAngle(ZONE_RULES.vvipMaxZ, d), vp = zLimitAngle(ZONE_RULES.vipMaxZ, d);
+        let a0, a1, blocks = blockCount, bi = blockIndex;
+        switch (code) {
+            case 'EAST': a0 = -b + 2; a1 = b - 2; break;
+            case 'SOUTH': a0 = b + 2; a1 = 180 - b - 2; break;
+            case 'NORTH': a0 = 180 + b + 2; a1 = 360 - b - 2; break;
+            case 'WEST': a0 = 180 - b + 2; a1 = 180 + b - 2; break;
+            case 'VVIP': a0 = 180 - vv + 0.5; a1 = 180 + vv - 0.5; break;
+            default: {                      // VIP mengapit VVIP: blok genap di utara, ganjil di selatan
+                const south = blockIndex % 2 === 1;
+                a0 = south ? 180 + vv + 0.5 : 180 - vp + 0.5;
+                a1 = south ? 180 + vp - 0.5 : 180 - vv - 0.5;
+                blocks = Math.ceil(blockCount / 2); bi = Math.floor(blockIndex / 2);
+            }
+        }
+        // sisi Barat/Timur: blok berurutan dari utara ke selatan
+        const f = (bi + (seatIndex + 0.5) / Math.max(1, seatCount)) / Math.max(1, blocks);
+        const deg = ['WEST', 'VVIP', 'VIP'].includes(code) ? a1 - (a1 - a0) * f : a0 + (a1 - a0) * f;
+        const p = ellipsePoint(deg, d), n = ovalNormal(deg, d);
+
+        // penanda kursi
+        if (!this.seatMarker) {
+            this.seatMarker = new THREE.Mesh(new THREE.ConeGeometry(0.9, 2.4, 16),
+                new THREE.MeshBasicMaterial({ color: 0x4da3ff, toneMapped: false }));
+            this.seatMarker.rotation.x = Math.PI;
+            this.scene.add(this.seatMarker);
+        }
+        this.seatMarker.position.set(p.x, h + 3.2, p.z);
+        this.seatMarker.visible = true;
+
+        const eye = [p.x - n.x * 0.4, h + 1.25, p.z - n.z * 0.4];
+        this.controls.autoRotate = false;
+        this.#animateTo(eye, [p.x * 0.05, 0, p.z * 0.05], 1600);
+        this.seatViewActive = true;
+        return { x: p.x, y: h, z: p.z, code: classifyPoint(p.x, h, p.z) };
+    }
+
+    exitSeatView() {
+        this.seatViewActive = false;
+        if (this.seatMarker) this.seatMarker.visible = false;
+        this.setView('isometric');
     }
 
     toggleAutoRotate() { this.controls.autoRotate = !this.controls.autoRotate; return this.controls.autoRotate; }
