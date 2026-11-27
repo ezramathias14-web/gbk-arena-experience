@@ -7,12 +7,11 @@
 <main class="page">
     <section class="page-hero compact">
         <div class="container">
-            <span class="eyebrow">Jadwal di Stadion Utama GBK</span>
-            <h1>Events</h1>
+            <h1>Jadwal event di Stadion Utama GBK</h1>
             <div class="filter-tabs" role="tablist">
                 <a th:href="@{/events}" th:classappend="${activeType == 'all'} ? 'active'" class="chip">Semua</a>
-                <a th:href="@{/events(type='football')}" th:classappend="${activeType == 'football'} ? 'active'" class="chip">&#9917; Football</a>
-                <a th:href="@{/events(type='concert')}" th:classappend="${activeType == 'concert'} ? 'active'" class="chip">&#127908; Concert</a>
+                <a th:href="@{/events(type='football')}" th:classappend="${activeType == 'football'} ? 'active'" class="chip">Sepak bola</a>
+                <a th:href="@{/events(type='concert')}" th:classappend="${activeType == 'concert'} ? 'active'" class="chip">Konser</a>
             </div>
         </div>
     </section>

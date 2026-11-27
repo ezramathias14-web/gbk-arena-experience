@@ -24,6 +24,10 @@ public class HomeController {
         model.addAttribute("footballEvents", eventService.findByType(EventType.FOOTBALL));
         model.addAttribute("concertEvents", eventService.findByType(EventType.CONCERT));
         model.addAttribute("sections", seatService.sectionSummaries(null));
+        model.addAttribute("events", eventService.findAll());
+        model.addAttribute("minPrice", seatService.sectionSummaries(null).stream()
+                .min(java.util.Comparator.comparingLong(com.gbkarena.dto.SectionDto::price))
+                .map(com.gbkarena.dto.SectionDto::priceLabel).orElse("-"));
         model.addAttribute("page", "home");
         return "index";
     }

@@ -143,7 +143,7 @@ function showSeatInfo(seat) {
         <div class="si-title"><span>${s.name} &middot; ${seat.label}</span><span>${s.priceLabel}</span></div>
         <dl><div><dt>Blok</dt><dd>${seat.block}</dd></div><div><dt>Baris</dt><dd>${seat.row}</dd></div><div><dt>Kursi</dt><dd>${seat.number}</dd></div></dl>
         <p class="small muted" style="margin:.4rem 0 .5rem">${chosen ? 'Kursi ditambahkan ke pesanan.' : 'Kursi dihapus dari pesanan.'}</p>
-        ${stage.stadium ? '<button type="button" class="btn btn-ghost btn-sm btn-block" id="seatViewBtn">&#128065; Lihat dari kursi ini (3D)</button>' : ''}`;
+        ${stage.stadium ? '<button type="button" class="btn btn-ghost btn-sm btn-block" id="seatViewBtn">Lihat pandangan dari kursi ini</button>' : ''}`;
     $('seatViewBtn')?.addEventListener('click', () => viewFromSeat(seat));
 }
 

@@ -45,6 +45,15 @@ public class DataSeeder implements CommandLineRunner {
             "NORTH", new String[]{"North Stand", "Gate 5 & 6 · Tribun Utara"},
             "SOUTH", new String[]{"South Stand", "Gate 10 & 11 · Tribun Selatan"});
 
+    /** Foto asli berlisensi bebas (Wikimedia Commons, CC0 / Public Domain) per event - lihat images/photos/CREDITS.txt. */
+    static final Map<String, String> EVENT_PHOTOS = Map.of(
+            "jakarta-thunder-vs-surabaya-sharks", "/images/photos/gbk-night.jpg",
+            "garuda-xi-vs-pacific-mariners", "/images/photos/gbk-match-night.jpg",
+            "bandung-lions-vs-medan-eagles", "/images/photos/gbk-aerial-day.jpg",
+            "aurora-skies-nusantara-night", "/images/photos/concert-crowd-night.jpg",
+            "neon-archipelago-festival", "/images/photos/festival-stage.jpg",
+            "suara-senja-symphony", "/images/photos/gbk-night-wide.jpg");
+
     private final StadiumSectionRepository sectionRepository;
     private final EventRepository eventRepository;
     private final SeatRepository seatRepository;
@@ -69,6 +78,7 @@ public class DataSeeder implements CommandLineRunner {
     public void run(String... args) {
         if (sectionRepository.count() > 0) {
             syncSectionMeta(sectionRepository.findAll());
+            syncEventPhotos(eventRepository.findAll());
             ensureDemoAccount();
             log.info("Data sudah ada di database, seeding dilewati.");
             return;
@@ -81,6 +91,15 @@ public class DataSeeder implements CommandLineRunner {
         ensureDemoAccount();
         log.info("Seeding selesai: {} kategori, {} event, {} kursi ({} ms)",
                 sections.size(), events.size(), seatCount, System.currentTimeMillis() - start);
+    }
+
+    /** Pakai foto asli untuk event (juga memperbarui database lama yang masih menunjuk poster SVG). */
+    private void syncEventPhotos(List<Event> events) {
+        events.forEach(e -> {
+            String photo = EVENT_PHOTOS.get(e.getSlug());
+            if (photo != null) e.setPosterUrl(photo);
+        });
+        eventRepository.saveAll(events);
     }
 
     /** Akun demo dengan password (juga untuk database lama yang belum punya kolom password). */
@@ -129,42 +148,41 @@ public class DataSeeder implements CommandLineRunner {
                 "Derby panas pemuncak klasemen Liga Nusantara. Jakarta Thunder menjamu Surabaya Sharks "
                         + "di bawah lampu malam Stadion Utama GBK.");
         e1.setFeatured(true);
-        e1.setPosterUrl("/images/posters/football-night.svg");
 
         Event e2 = Event.football("garuda-xi-vs-pacific-mariners", "Garuda XI vs Pacific Mariners",
                 "Nusantara Champions Cup - Final", "Garuda XI", "Pacific Mariners",
                 t + "garuda-xi.svg", t + "pacific-mariners.svg", LocalDateTime.of(2027, 1, 23, 20, 0),
                 "Partai final turnamen persahabatan antarbenua. Saksikan Garuda XI berjuang merebut trofi di kandang sendiri.");
         e2.setFeatured(true);
-        e2.setPosterUrl("/images/posters/football-final.svg");
 
         Event e3 = Event.football("bandung-lions-vs-medan-eagles", "Bandung Lions vs Medan Eagles",
                 "Liga Nusantara 2026/27 - Pekan 20", "Bandung Lions", "Medan Eagles",
                 t + "bandung-lions.svg", t + "medan-eagles.svg", LocalDateTime.of(2027, 2, 14, 16, 0),
                 "Laga netral di GBK antara dua tim dengan basis suporter terbesar. Sore yang penuh koreografi tribun.");
-        e3.setPosterUrl("/images/posters/football-day.svg");
 
         Event c1 = Event.concert("aurora-skies-nusantara-night", "Aurora Skies - Nusantara Night Tour",
-                "Aurora Skies", "Pop / Synthwave", "/images/posters/aurora-skies.svg",
+                "Aurora Skies", "Pop / Synthwave", null /* foto: EVENT_PHOTOS */,
                 "End stage di sisi Utara dengan catwalk menuju tengah lapangan", "NORTH", "16.00 WIB",
                 LocalDateTime.of(2027, 1, 9, 19, 0),
                 "Tur dunia Aurora Skies singgah di Jakarta dengan produksi panggung LED 360 derajat dan pertunjukan drone.");
         c1.setFeatured(true);
 
         Event c2 = Event.concert("neon-archipelago-festival", "Neon Archipelago Festival 2027",
-                "Neon Archipelago (Various Artists)", "EDM / Electronic", "/images/posters/neon-archipelago.svg",
+                "Neon Archipelago (Various Artists)", "EDM / Electronic", null /* foto: EVENT_PHOTOS */,
                 "Center stage 360 derajat di tengah lapangan", "CENTER", "15.00 WIB",
                 LocalDateTime.of(2027, 3, 6, 18, 0),
                 "Festival musik elektronik terbesar di Asia Tenggara (fiktif) dengan 12 DJ, laser show, dan kembang api.");
         c2.setFeatured(true);
 
         Event c3 = Event.concert("suara-senja-symphony", "Suara Senja Symphony Night",
-                "Suara Senja Orchestra", "Orkestra / Pop Nusantara", "/images/posters/suara-senja.svg",
+                "Suara Senja Orchestra", "Orkestra / Pop Nusantara", null /* foto: EVENT_PHOTOS */,
                 "End stage di sisi Selatan", "SOUTH", "17.30 WIB",
                 LocalDateTime.of(2027, 2, 27, 19, 30),
                 "Konser orkestra 120 musisi membawakan lagu-lagu pop Nusantara lintas generasi.");
 
-        return eventRepository.saveAll(List.of(e1, c1, e2, e3, c3, c2));
+        List<Event> events = List.of(e1, c1, e2, e3, c3, c2);
+        syncEventPhotos(events);
+        return eventRepository.findAllByOrderByEventDateAsc();
     }
 
     private int seedSeats(Event event, List<StadiumSection> sections) {

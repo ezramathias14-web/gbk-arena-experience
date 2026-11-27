@@ -177,11 +177,8 @@ Lalu **Settings → Networking → Generate Domain** untuk mendapatkan link publ
 Buka link → Beranda, Stadion 3D, pilih kursi, checkout, e-ticket. Jika gagal, lihat tab **Logs** di dashboard hosting.
 
 ## Kredit Foto
-Foto asli GBK diambil dari Wikimedia Commons dengan lisensi bebas (detail di `static/images/photos/CREDITS.txt`):
-- `gbk-night.jpg` – Daddynnoob, **CC0** ([sumber](https://commons.wikimedia.org/wiki/File:Stadion_Utama_Gelora_Bung_Karno,_5_Oktober_2026.jpg))
-- `gbk-tribune.jpg` – Ditjen Cipta Karya, Kementerian PUPR, **Public Domain** ([sumber](https://commons.wikimedia.org/wiki/File:GBK_Main_Stadium_new_seats.jpg))
-
-Logo tim, poster, dan nama event tetap fiktif.
+Semua foto dari Wikimedia Commons, berlisensi **CC0** atau **Public Domain** (daftar lengkap & tautan: `static/images/photos/CREDITS.txt`, juga di halaman Tentang).
+Foto konser bukan diambil di GBK. Nama tim, artis, dan event fiktif; logo tim adalah gambar buatan proyek.
 
 ## Cara Pengujian
 ### Otomatis

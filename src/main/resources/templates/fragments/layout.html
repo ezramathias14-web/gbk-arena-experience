@@ -25,14 +25,14 @@
         </button>
         <nav class="nav-menu" id="navMenu">
             <a th:href="@{/}" th:classappend="${page == 'home'} ? 'active'">Beranda</a>
-            <a th:href="@{/events}" th:classappend="${page == 'events'} ? 'active'">Events</a>
-            <a th:href="@{/events(type='football')}">Football</a>
-            <a th:href="@{/events(type='concert')}">Concert</a>
+            <a th:href="@{/events}" th:classappend="${page == 'events'} ? 'active'">Jadwal</a>
+            <a th:href="@{/events(type='football')}">Sepak bola</a>
+            <a th:href="@{/events(type='concert')}">Konser</a>
             <a th:href="@{/stadium}" th:classappend="${page == 'stadium'} ? 'active'">Stadion 3D</a>
             <a th:href="@{/my-tickets}" th:classappend="${page == 'tickets'} ? 'active'" sec:authorize="!isAuthenticated()">Tiket Saya</a>
             <a th:href="@{/login}" th:classappend="${page == 'account'} ? 'active'" sec:authorize="!isAuthenticated()">Masuk</a>
             <a th:href="@{/account}" th:classappend="${page == 'account'} ? 'active'" sec:authorize="isAuthenticated()">Akun Saya</a>
-            <a th:href="@{/events}" class="btn btn-primary btn-sm nav-cta">Beli Tiket</a>
+            <a th:href="@{/events}" class="btn btn-primary btn-sm nav-cta">Beli tiket</a>
         </nav>
     </div>
 </header>

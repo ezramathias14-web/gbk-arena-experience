@@ -5,7 +5,6 @@
 <header th:replace="~{fragments/layout :: navbar}"></header>
 <main class="page">
     <section class="container narrow prose">
-        <span class="eyebrow">Tentang Proyek</span>
         <h1>GBK Arena Experience</h1>
         <p>Website simulasi pemesanan tiket pertandingan sepak bola dan konser di Stadion Utama Gelora Bung Karno.
             Dibangun sebagai tugas perkuliahan dengan <strong>Java 17 + Spring Boot</strong> (Spring MVC, Spring Data JPA, Maven),
@@ -28,6 +27,18 @@
             <li>Isi data pemesan, pilih metode pembayaran simulasi, lalu <em>Konfirmasi Pembelian</em>.</li>
             <li>E-ticket dengan QR Code terbit dan dapat dicetak atau dicari lagi di <a th:href="@{/my-tickets}">Tiket Saya</a>.</li>
         </ol>
+
+        <h2 id="kredit">Kredit foto</h2>
+        <p>Semua foto berasal dari Wikimedia Commons dengan lisensi CC0 atau Public Domain.</p>
+        <ul class="credits">
+            <li>Stadion GBK malam (2 foto) &mdash; Daddynnoob, CC0</li>
+            <li>Tribun GBK &mdash; Ditjen Cipta Karya, Kementerian PUPR, Public Domain</li>
+            <li>Laga malam di GBK &mdash; Indonoob, Public Domain</li>
+            <li>GBK dari udara &mdash; Davidelit, Public Domain</li>
+            <li>Kerumunan konser (Berlin) &mdash; Leonhard Lenz, CC0</li>
+            <li>Panggung festival Defqon.1 &mdash; Wvdp, CC0</li>
+        </ul>
+        <p class="muted small">Foto konser bukan diambil di GBK. Nama tim, artis, dan event di situs ini fiktif.</p>
 
         <h2 id="faq">FAQ</h2>
         <details><summary>Apakah ada pembayaran sungguhan?</summary><p>Tidak. Semua transaksi adalah simulasi dan tidak terhubung ke payment gateway mana pun.</p></details>

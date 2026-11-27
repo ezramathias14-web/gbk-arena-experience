@@ -5,8 +5,8 @@
 <section th:fragment="venueMap" class="container venue" id="lokasi" th:with="v=${@venueService.info()}">
     <div class="venue-head">
         <div>
-            <h2>Lokasi Stadion &amp; Panduan Akses GBK</h2>
-            <p class="muted">Peta interaktif Google Maps beserta informasi transit, parkir, dan kuliner di sekitar kawasan GBK.</p>
+            <h2>Cara ke GBK</h2>
+            <p class="muted">Stasiun MRT terdekat Istora Mandiri dan Senayan, sekitar 10&ndash;15 menit jalan kaki ke stadion.</p>
         </div>
         <div class="venue-filters" role="tablist" aria-label="Filter titik">
             <button type="button" class="vf active" data-filter="ALL" th:attr="data-embed=${v.mapEmbedUrl}">Semua Titik</button>
@@ -42,8 +42,8 @@
 
         <aside class="route-panel" aria-labelledby="routeTitle">
             <div class="route-head">
-                <h3 id="routeTitle"><span aria-hidden="true">&#10148;</span> Pencari Rute &amp; Info Sekitar GBK</h3>
-                <button type="button" class="btn btn-ghost btn-sm" id="myLocation">&#9678; Lokasi Saya</button>
+                <h3 id="routeTitle">Cari rute &amp; tempat sekitar</h3>
+                <button type="button" class="btn btn-ghost btn-sm" id="myLocation">Dari lokasi saya</button>
             </div>
             <div class="route-suggest">
                 <button type="button" class="suggest">Stasiun MRT dan halte TransJakarta terdekat ke Stadion Utama GBK</button>
@@ -52,7 +52,7 @@
             </div>
             <form class="route-search" id="routeSearch" role="search">
                 <input type="search" id="routeQuery" placeholder="Cari: MRT, parkir, restoran, Istora..." aria-label="Cari info sekitar GBK" maxlength="120">
-                <button type="submit" class="btn btn-primary btn-sm">&#128269; Cari</button>
+                <button type="submit" class="btn btn-primary btn-sm">Cari</button>
             </form>
             <div class="route-results" id="routeResults" aria-live="polite">
                 <p class="muted small">Pilih saran di atas, ketik pencarian, atau tekan <strong>Lokasi Saya</strong> untuk melihat rute dari posisi Anda ke GBK.</p>

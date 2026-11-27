@@ -6,7 +6,6 @@
 <main class="page">
     <section class="container auth-wrap">
         <form th:action="@{/login}" method="post" class="card auth-card">
-            <span class="eyebrow">Akun GBK Arena</span>
             <h1>Masuk</h1>
             <p class="muted">Masuk untuk melihat semua tiket Anda dan checkout lebih cepat.</p>
             <div th:if="${param.error}" class="alert alert-error" role="alert">Email atau password salah.</div>

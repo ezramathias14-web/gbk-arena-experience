@@ -6,7 +6,6 @@
 <main class="page">
     <section class="container auth-wrap">
         <form th:action="@{/register}" th:object="${form}" method="post" class="card auth-card" novalidate>
-            <span class="eyebrow">Akun GBK Arena</span>
             <h1>Daftar</h1>
             <p class="muted">Pernah checkout sebagai tamu? Daftar dengan email yang sama, tiket lama akan muncul di akun Anda.</p>
             <div th:if="${error}" class="alert alert-error" role="alert" th:text="${error}"></div>

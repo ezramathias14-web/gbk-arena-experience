@@ -1,13 +1,19 @@
-Foto asli Stadion Utama Gelora Bung Karno (diunduh dari Wikimedia Commons, versi 1920px)
+Foto asli (Wikimedia Commons, versi 1280px). Semua berlisensi CC0 atau Public Domain:
+bebas dipakai tanpa kewajiban atribusi. Kredit tetap dicantumkan sebagai praktik yang baik.
 
-gbk-night.jpg
-  Sumber : https://commons.wikimedia.org/wiki/File:Stadion_Utama_Gelora_Bung_Karno,_5_Oktober_2026.jpg
-  Pembuat: Daddynnoob
-  Lisensi: CC0 1.0 (domain publik) - bebas dipakai tanpa kewajiban atribusi
+gbk-night.jpg           CC0            Daddynnoob
+  https://commons.wikimedia.org/wiki/File:Stadion_Utama_Gelora_Bung_Karno,_5_Oktober_2026.jpg
+gbk-night-wide.jpg      CC0            Daddynnoob
+  https://commons.wikimedia.org/wiki/File:Stadion_Gelora_Bung_Karno,_5_Oktober_2026.jpg
+gbk-tribune.jpg         Public Domain  Direktorat Jenderal Cipta Karya, Kementerian PUPR
+  https://commons.wikimedia.org/wiki/File:GBK_Main_Stadium_new_seats.jpg
+gbk-match-night.jpg     Public Domain  Indonoob (en.wikipedia)
+  https://commons.wikimedia.org/wiki/File:BungKarno-indonoob.JPG
+gbk-aerial-day.jpg      Public Domain  Davidelit
+  https://commons.wikimedia.org/wiki/File:GeloraBungKarno.jpg
+concert-crowd-night.jpg CC0            Leonhard Lenz  (konser di Berlin, bukan di GBK)
+  https://commons.wikimedia.org/wiki/File:Crowd_at_Tokio_Hotel_concert_at_Christopher_Street_Day_Berlin_2023-07-22_20.jpg
+festival-stage.jpg      CC0            Wvdp           (festival Defqon.1, bukan di GBK)
+  https://commons.wikimedia.org/wiki/File:Defqon.1_2016_RED_stage_crowd_panorama_-_2016-06-25.jpg
 
-gbk-tribune.jpg
-  Sumber : https://commons.wikimedia.org/wiki/File:GBK_Main_Stadium_new_seats.jpg
-  Pembuat: Direktorat Jenderal Cipta Karya, Kementerian PUPR
-  Lisensi: Public Domain - bebas dipakai tanpa kewajiban atribusi
-
-Atribusi tetap dicantumkan di website sebagai praktik yang baik.
+Logo tim pada halaman pertandingan adalah gambar fiktif buatan proyek ini (tim fiktif).

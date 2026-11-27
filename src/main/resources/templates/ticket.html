@@ -7,7 +7,6 @@
 <main class="page">
     <section class="container page-title-row no-print">
         <div>
-            <span class="eyebrow">Transaksi berhasil</span>
             <h1>E-Ticket Anda</h1>
             <p class="muted">Kode booking <strong th:text="${booking.bookingCode}">BK</strong> &middot;
                 <span th:text="${booking.quantity} + ' tiket'">tiket</span> &middot;
@@ -15,7 +14,7 @@
         </div>
         <div class="title-actions">
             <a class="btn btn-primary" th:href="@{/tickets/{c}/pdf(c=${booking.bookingCode})}" download>
-                <span aria-hidden="true">&#8681;</span> Unduh PDF
+                Unduh PDF
             </a>
             <button type="button" class="btn btn-ghost" onclick="window.print()">Cetak</button>
             <a th:href="${@venueService.info().directionsUrl}" target="_blank" rel="noopener" class="btn btn-ghost">Petunjuk Arah ke GBK</a>

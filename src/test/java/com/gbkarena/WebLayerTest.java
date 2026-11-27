@@ -22,7 +22,7 @@ class WebLayerTest {
 
     @Test
     void pagesRender() throws Exception {
-        mvc.perform(get("/")).andExpect(status().isOk()).andExpect(content().string(containsString("Explore Stadium")));
+        mvc.perform(get("/")).andExpect(status().isOk()).andExpect(content().string(containsString("Jadwal di GBK")));
         mvc.perform(get("/events")).andExpect(status().isOk());
         mvc.perform(get("/events?type=concert")).andExpect(status().isOk());
         mvc.perform(get("/stadium")).andExpect(status().isOk());
